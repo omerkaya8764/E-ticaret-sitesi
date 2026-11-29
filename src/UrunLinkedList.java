@@ -44,26 +44,26 @@ public String sepetiGetir () {
 
 Dugum gecici=head;
 while (gecici!=null){
-	sonuc+=gecici.urun.getAd()+" "+ gecici.urun.getFiyat() +"TL\n";
-	toplam+=gecici.urun.getFiyat();
+	sonuc+=gecici.urun.ad+" "+ gecici.urun.fiyat +"TL\n";
+	toplam+=gecici.urun.fiyat;
 	gecici=gecici.next;
 }
 
-	sonuc+="Toplam:"+"toplam"+"TL";
+	sonuc+="Toplam Tutar:"+toplam+"TL";
 		return sonuc;
 }
 public void urunSil(int id) {
 	if(head==null){
 		return;
 	}
-	if (head.urun.getId()==id) {
+	if (head.urun.id==id) {
 		head=head.next;
 		return;
 	}
 Dugum onceki =head;
 Dugum gecici=head.next;
 	while(gecici!=null){
-		if(gecici.urun.getId()==id){
+		if(gecici.urun.id==id){
 			onceki.next=gecici.next;
 				return;
 		}
