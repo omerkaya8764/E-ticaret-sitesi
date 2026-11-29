@@ -70,5 +70,6 @@ Dugum gecici=head.next;
 					onceki=gecici;
 					gecici=gecici.next;
 	}
+	
 }
 }
