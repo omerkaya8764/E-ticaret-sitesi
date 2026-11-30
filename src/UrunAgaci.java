@@ -82,10 +82,15 @@ Dugum kok;
         }
 
         // Aranan ID daha küçükse sola, daha büyükse sağa git
-        if (arananId < mevcutDugum.urun.id()) {
+        if (arananId == mevcutDugum.urun.id) {
+            return mevcutDugum.urun;
+        }
+        if (arananId<mevcutDugum.urun.id){
             return urunAraRec(mevcutDugum.sol, arananId);
-        } else {
+        }
+        else {
             return urunAraRec(mevcutDugum.sag, arananId);
+
         }
     }
 
@@ -104,8 +109,10 @@ Dugum kok;
     private void inOrderRec(Dugum mevcutDugum, StringBuilder sb) {
         if (mevcutDugum != null) {
             inOrderRec(mevcutDugum.sol, sb);
-            sb.append("ID: ").append(mevcutDugum.urun.id() + " - Ad: " + mevcutDugum.urun.ad() + " - Fiyat: " + mevcutDugum.urun.fiyat());
-              .append("\n");
+            sb.append("ID: ").append(mevcutDugum.urun.id)
+                            .append(" -Ad: ").append(mevcutDugum.urun.ad)
+                            .append("-Fiyat: ").append(mevcutDugum.urun.fiyat)
+                            .append("TL\n");
             inOrderRec(mevcutDugum.sag, sb);
         }
     }

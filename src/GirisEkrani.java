@@ -108,7 +108,7 @@ btnGeriAl.addActionListener(e -> {
 
     Urun geriAlinan = islemGecmisi.pop();
     if(geriAlinan != null){
-
+         sepet.urunSil(geriAlinan.id);
         ekran.append("Geri alındı:" + geriAlinan.ad + "\n");
 
     }
@@ -120,12 +120,12 @@ btnGeriAl.addActionListener(e -> {
 
 btnKatolog.addActionListener(e-> {
 
-ekran.append ("---KATOLOG---\n");
+ekran.append ("---KATOLOG---\n"  + agac.inOrderListele());
 
 });
 btnSepet.addActionListener(e -> {
 
-    ekran.append("---SEPET---\n");
+    ekran.append("---SEPET---\n" + sepet.sepetiGetir() + "\n");
 });
 
 

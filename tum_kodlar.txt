@@ -183,7 +183,7 @@ btnGeriAl.addActionListener(e -> {
 
     Urun geriAlinan = islemGecmisi.pop();
     if(geriAlinan != null){
-
+         sepet.urunSil(geriAlinan.id);
         ekran.append("Geri alÄ±ndÄ±:" + geriAlinan.ad + "\n");
 
     }
@@ -195,12 +195,12 @@ btnGeriAl.addActionListener(e -> {
 
 btnKatolog.addActionListener(e-> {
 
-ekran.append ("---KATOLOG---\n");
+ekran.append ("---KATOLOG---\n"  + agac.inOrderListele());
 
 });
 btnSepet.addActionListener(e -> {
 
-    ekran.append("---SEPET---\n");
+    ekran.append("---SEPET---\n" + sepet.sepetiGetir() + "\n");
 });
 
 
@@ -239,46 +239,6 @@ public class Main {
     }
 
 }
-
-// "AÄŸaÃ§ta Ara" Butonu kodu
-btnAgactaAra.addActionListener(new ActionListener() {
-    @Override 
-    public void actionPerformed(ActionEvent e) {
-        try {
-            // 1.Metin kutusundaki ID`yi al ve tam sayÄ±ya Ã§evir
-            String girilenMetin = txtArananId.getText().trim();
-            if (girilenMetin.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "LÃ¼tfen bir ID girin.");
-                return;
-            }
-            int arananId = Integer.parseInt(girilenMetin);
-
-            // 2. UrunAgaci sÄ±nÄ±fÄ±ndaki urunAra metodunu Ã§aÄŸÄ±r
-            Urun bulunanUrun = urunAgaci.urunAra(arananId);
-
-            // 3. Sonucu ekrandaki metin alanÄ±na (JTextArea)yazdÄ±r
-            if (bulunanUrun != null) {
-                txtSonucAlani.setText("ÃœrÃ¼n bulundu:\n" + bulunanUrun.toString());
-            } else {
-                txtSonucAlani.setText(arananId + " ID numaralÄ± Ã¼rÃ¼n bulunamadÄ±.");
-            }
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(null, "LÃ¼tfen geÃ§erli bir sayÄ± girin.");
-        }
-    }
-});
-
-// "TÃ¼m KataloÄŸu Listele" Butonu kodu
-btnKatalogListele.addActionListener(new ActionListener() {
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        // 1. UrunAgaci sÄ±nÄ±fÄ±ndaki inOrderListele metodunu Ã§aÄŸÄ±r
-        String tumListe = urunAgaci.inOrderListele();
-
-        // 2. DÃ¶nen String`i ekrandaki metin alanÄ±na (JTextArea) yazdÄ±r
-        txtSonucAlani.setText("=== ÃœRÃœN KATALOÄžU (ID`ye GÃ¶re SÄ±ralÄ±) ===\n" + tumListe);
-    }
-});
 === Musteri.java ===
 public class Musteri {
     String ad;
@@ -410,16 +370,16 @@ Dugum kok;
     private Urun urunAraRec(Dugum mevcutDugum, int arananId){
 
         // AÄŸaÃ§ boÅŸsa veya aranan Ã¼rÃ¼n bulunamadÄ±ysa
-        if (arananId == mevcut.urun.getId()) {
-            return mevcut.urun;
+        if (mevcutDugum==null) {
+            return null;
 
         }
 
         // Aranan ID daha kÃ¼Ã§Ã¼kse sola, daha bÃ¼yÃ¼kse saÄŸa git
-        if (arananId < mevcut.urun.getId()) {
-            return urunAraRec(mevcut.sol, arananId);
+        if (arananId < mevcutDugum.urun.id()) {
+            return urunAraRec(mevcutDugum.sol, arananId);
         } else {
-            return urunAraRec(mevcut.sag, arananId);
+            return urunAraRec(mevcutDugum.sag, arananId);
         }
     }
 
@@ -430,17 +390,17 @@ Dugum kok;
         }
 
         StringBuilder sb = new StringBuilder();
-        inOrderListeleRec(kok, sb);
+        inOrderRec(kok, sb);
         return sb.toString();
     }
 
     // YardÄ±mcÄ± Ã¶zyinelemeli (recursive) gezinme metodu
-    private void inOrderRec(Dugum mevcut, StringBuilder sb) {
+    private void inOrderRec(Dugum mevcutDugum, StringBuilder sb) {
         if (mevcutDugum != null) {
-            inOrderRec(mevcut.sol, sb);
-            sb.append("ID: ").append(mevcut.urun.getId() + " - Ad: " + mevcut.urun.getAd() + " - Fiyat: " + mevcut.urun.getFiyat());
+            inOrderRec(mevcutDugum.sol, sb);
+            sb.append("ID: ").append(mevcutDugum.urun.id() + " - Ad: " + mevcutDugum.urun.ad() + " - Fiyat: " + mevcutDugum.urun.fiyat());
               .append("\n");
-            inOrderRec(mevcut.sag, sb);
+            inOrderRec(mevcutDugum.sag, sb);
         }
     }
 
