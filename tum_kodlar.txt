@@ -1,4 +1,4 @@
-﻿=== C:\Users\OMER\OneDrive\Belgeler\GitHub\E-ticaret-sitesi\src\GeriAlma.java ===
+﻿=== GeriAlma.java ===
 
 
 
@@ -72,8 +72,7 @@ public class GeriAlma {
 	
 
 }
-
-=== C:\Users\OMER\OneDrive\Belgeler\GitHub\E-ticaret-sitesi\src\GirisEkrani.java ===
+=== GirisEkrani.java ===
 import javax.swing.*;
 import java.awt.*;
 
@@ -212,8 +211,7 @@ btnSepet.addActionListener(e -> {
         new GirisEkrani().setVisible(true);
     }
 }
-
-=== C:\Users\OMER\OneDrive\Belgeler\GitHub\E-ticaret-sitesi\src\Main.java ===
+=== Main.java ===
 public class Main {
 
 
@@ -242,7 +240,46 @@ public class Main {
 
 }
 
-=== C:\Users\OMER\OneDrive\Belgeler\GitHub\E-ticaret-sitesi\src\Musteri.java ===
+// "AÄŸaÃ§ta Ara" Butonu kodu
+btnAgactaAra.addActionListener(new ActionListener() {
+    @Override 
+    public void actionPerformed(ActionEvent e) {
+        try {
+            // 1.Metin kutusundaki ID`yi al ve tam sayÄ±ya Ã§evir
+            String girilenMetin = txtArananId.getText().trim();
+            if (girilenMetin.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "LÃ¼tfen bir ID girin.");
+                return;
+            }
+            int arananId = Integer.parseInt(girilenMetin);
+
+            // 2. UrunAgaci sÄ±nÄ±fÄ±ndaki urunAra metodunu Ã§aÄŸÄ±r
+            Urun bulunanUrun = urunAgaci.urunAra(arananId);
+
+            // 3. Sonucu ekrandaki metin alanÄ±na (JTextArea)yazdÄ±r
+            if (bulunanUrun != null) {
+                txtSonucAlani.setText("ÃœrÃ¼n bulundu:\n" + bulunanUrun.toString());
+            } else {
+                txtSonucAlani.setText(arananId + " ID numaralÄ± Ã¼rÃ¼n bulunamadÄ±.");
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(null, "LÃ¼tfen geÃ§erli bir sayÄ± girin.");
+        }
+    }
+});
+
+// "TÃ¼m KataloÄŸu Listele" Butonu kodu
+btnKatalogListele.addActionListener(new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        // 1. UrunAgaci sÄ±nÄ±fÄ±ndaki inOrderListele metodunu Ã§aÄŸÄ±r
+        String tumListe = urunAgaci.inOrderListele();
+
+        // 2. DÃ¶nen String`i ekrandaki metin alanÄ±na (JTextArea) yazdÄ±r
+        txtSonucAlani.setText("=== ÃœRÃœN KATALOÄžU (ID`ye GÃ¶re SÄ±ralÄ±) ===\n" + tumListe);
+    }
+});
+=== Musteri.java ===
 public class Musteri {
     String ad;
     String soyad;
@@ -258,8 +295,7 @@ public class Musteri {
         this.bakiye = bakiye;
     }
 }
-
-=== C:\Users\OMER\OneDrive\Belgeler\GitHub\E-ticaret-sitesi\src\Urun.java ===
+=== Urun.java ===
 public class Urun {
 
  int id;
@@ -295,8 +331,7 @@ public class Urun {
 
 
 }
-
-=== C:\Users\OMER\OneDrive\Belgeler\GitHub\E-ticaret-sitesi\src\UrunAgaci.java ===
+=== UrunAgaci.java ===
 
 
 public class UrunAgaci {
@@ -365,17 +400,52 @@ Dugum kok;
 
 
 // TODO
-
+    // ÃœrÃ¼n ara metodunu dÃ¶ndÃ¼r
     public Urun urunAra(int arananId){
 
-        return null;
+        return urunAraRec(kok, arananId);
     }
 
+    // YardÄ±mcÄ± Ã¶zyinelemeli (recursive) arama metodu
+    private Urun urunAraRec(Dugum mevcutDugum, int arananId){
 
+        // AÄŸaÃ§ boÅŸsa veya aranan Ã¼rÃ¼n bulunamadÄ±ysa
+        if (arananId == mevcut.urun.getId()) {
+            return mevcut.urun;
+
+        }
+
+        // Aranan ID daha kÃ¼Ã§Ã¼kse sola, daha bÃ¼yÃ¼kse saÄŸa git
+        if (arananId < mevcut.urun.getId()) {
+            return urunAraRec(mevcut.sol, arananId);
+        } else {
+            return urunAraRec(mevcut.sag, arananId);
+        }
+    }
+
+    // inOrderListele() metodunu yaz
+    public String inOrderListele() {
+        if (kok == null) {
+            return "Katalogda henÃ¼z Ã¼rÃ¼n bulunmuyor.";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        inOrderListeleRec(kok, sb);
+        return sb.toString();
+    }
+
+    // YardÄ±mcÄ± Ã¶zyinelemeli (recursive) gezinme metodu
+    private void inOrderRec(Dugum mevcut, StringBuilder sb) {
+        if (mevcutDugum != null) {
+            inOrderRec(mevcut.sol, sb);
+            sb.append("ID: ").append(mevcut.urun.getId() + " - Ad: " + mevcut.urun.getAd() + " - Fiyat: " + mevcut.urun.getFiyat());
+              .append("\n");
+            inOrderRec(mevcut.sag, sb);
+        }
+    }
 
 }
-
-=== C:\Users\OMER\OneDrive\Belgeler\GitHub\E-ticaret-sitesi\src\UrunLinkedList.java ===
+=== UrunLinkedList.java ===
 
 public class UrunLinkedList {
 
@@ -410,8 +480,44 @@ Dugum gecici=head;
 	while(gecici.next!=null){
 		gecici=gecici.next;
 } gecici.next=yeni;
-
-
-}
 }
 
+public String sepetiGetir () { 
+	if (head==null) {
+		return "Sepetiniz su an bos.";
+	}
+
+	String sonuc="";
+	double toplam=0.0;
+
+Dugum gecici=head;
+while (gecici!=null){
+	sonuc+=gecici.urun.ad+" "+ gecici.urun.fiyat +"TL\n";
+	toplam+=gecici.urun.fiyat;
+	gecici=gecici.next;
+}
+
+	sonuc+="Toplam Tutar:"+toplam+"TL";
+		return sonuc;
+}
+public void urunSil(int id) {
+	if(head==null){
+		return;
+	}
+	if (head.urun.id==id) {
+		head=head.next;
+		return;
+	}
+Dugum onceki =head;
+Dugum gecici=head.next;
+	while(gecici!=null){
+		if(gecici.urun.id==id){
+			onceki.next=gecici.next;
+				return;
+		}
+					onceki=gecici;
+					gecici=gecici.next;
+	}
+	
+}
+}
