@@ -1,8 +1,8 @@
-﻿=== GeriAlma.java ===
+﻿=== İslemYigini.java ===
 
 
 
-public class GeriAlma {
+public class İslemYigini {
 	
 	// YÄ±ÄŸÄ±nÄ±n en Ã¼stÃ¼ndeki dÃ¼ÄŸÃ¼mÃ¼ tutan referans
 	private Node top;
@@ -20,7 +20,7 @@ public class GeriAlma {
 	}
 	
 	// Constructor
-	public GeriAlma() {
+	public İslemYigini() {
 		this.top = null;
 		this.size = 0;
 	}
@@ -83,7 +83,7 @@ public class GirisEkrani extends JFrame {
     UrunAgaci agac = new UrunAgaci();
 
     UrunLinkedList sepet = new UrunLinkedList();
-    GeriAlma islemGecmisi = new GeriAlma();
+    İslemYigini islemGecmisi = new İslemYigini();
 
     public GirisEkrani() {
 

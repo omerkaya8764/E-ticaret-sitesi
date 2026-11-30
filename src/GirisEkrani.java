@@ -8,7 +8,7 @@ public class GirisEkrani extends JFrame {
     UrunAgaci agac = new UrunAgaci();
 
     UrunLinkedList sepet = new UrunLinkedList();
-    GeriAlma islemGecmisi = new GeriAlma();
+    İslemYigini islemGecmisi = new İslemYigini();
 
     public GirisEkrani() {
 
