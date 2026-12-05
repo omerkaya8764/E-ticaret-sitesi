@@ -1,7 +1,7 @@
 
 
 
-public class SepetYigini {
+public class İslemYigini {
 	
 	// Yığının en üstündeki düğümü tutan referans
 	private Node top;
@@ -19,7 +19,7 @@ public class SepetYigini {
 	}
 	
 	// Constructor
-	public SepetYigini() {
+	public İslemYigini() {
 		this.top = null;
 		this.size = 0;
 	}

@@ -76,16 +76,21 @@ Dugum kok;
     private Urun urunAraRec(Dugum mevcutDugum, int arananId){
 
         // Ağaç boşsa veya aranan ürün bulunamadıysa
-        if (arananId == mevcut.urun.getId()) {
-            return mevcut.urun;
+        if (mevcutDugum==null) {
+            return null;
 
         }
 
         // Aranan ID daha küçükse sola, daha büyükse sağa git
-        if (arananId < mevcut.urun.getId()) {
-            return urunAraRec(mevcut.sol, arananId);
-        } else {
-            return urunAraRec(mevcut.sag, arananId);
+        if (arananId == mevcutDugum.urun.id) {
+            return mevcutDugum.urun;
+        }
+        if (arananId<mevcutDugum.urun.id){
+            return urunAraRec(mevcutDugum.sol, arananId);
+        }
+        else {
+            return urunAraRec(mevcutDugum.sag, arananId);
+
         }
     }
 
@@ -96,17 +101,19 @@ Dugum kok;
         }
 
         StringBuilder sb = new StringBuilder();
-        inOrderListeleRec(kok, sb);
+        inOrderRec(kok, sb);
         return sb.toString();
     }
 
     // Yardımcı özyinelemeli (recursive) gezinme metodu
-    private void inOrderRec(Dugum mevcut, StringBuilder sb) {
+    private void inOrderRec(Dugum mevcutDugum, StringBuilder sb) {
         if (mevcutDugum != null) {
-            inOrderRec(mevcut.sol, sb);
-            sb.append("ID: ").append(mevcut.urun.getId() + " - Ad: " + mevcut.urun.getAd() + " - Fiyat: " + mevcut.urun.getFiyat());
-              .append("\n");
-            inOrderRec(mevcut.sag, sb);
+            inOrderRec(mevcutDugum.sol, sb);
+            sb.append("ID: ").append(mevcutDugum.urun.id)
+                            .append(" -Ad: ").append(mevcutDugum.urun.ad)
+                            .append("-Fiyat: ").append(mevcutDugum.urun.fiyat)
+                            .append("TL\n");
+            inOrderRec(mevcutDugum.sag, sb);
         }
     }
 
