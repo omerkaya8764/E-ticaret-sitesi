@@ -22,10 +22,19 @@ public class Urun {
 
  }
 
+public int getid(){
 
+     return id;
+}
 
+public String getAd(){
 
+     return ad;
+}
+ public double getFiyat(){
 
+     return fiyat;
+ }
 
 
 

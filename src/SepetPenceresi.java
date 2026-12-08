@@ -6,14 +6,14 @@ import java.awt.event.ActionListener;
 
 public class SepetPenceresi extends JFrame {
 
-    private IslemYigini islemYigini; // yazdığım Custom Stack sınıfı
+    private İslemYigini İslemYigini; // yazdığım Custom Stack sınıfı
     private JTable tablo;
     private DefaultTableModel tabloModeli;
     private JLabel lblToplamTutar; 
     private double toplamTutar = 0.0;
 
     public SepetPenceresi() {
-        islemYigini = new IslemYigini();
+        İslemYigini = new İslemYigini();
 
         setTitle("Inonu Universitesi - Veri Yapilari Müşteri Sepeti");
         setSize(700, 480);
@@ -52,15 +52,15 @@ public class SepetPenceresi extends JFrame {
         btnUrunEkle.addActionListener(new ActionListener() {
             @Override 
             public void actionPerformed(ActionEvent e) {
-                String urunAdi = "Ürün" + (islemYigini.size() + 1);
+                String urunAdi = "Ürün" + (İslemYigini.size() + 1);
                 double fiyat = Math.round((Math.random() * 100 + 10) * 100.0) / 100.0;
-                Urun yeniUrun = new Urun(islemYigini.size() + 1, urunAdi, "Kategori1", fiyat, 1);
+                Urun yeniUrun = new Urun(İslemYigini.size() + 1, urunAdi, "Kategori1", fiyat, 1);
 
                 // Yığına ekle (Custom Stack metodu)
-                islemYigini.push(yeniUrun);
+                İslemYigini.push(yeniUrun);
 
                 // Arayüze yansıt
-                tabloModeli.addRow(new Object[]{yeniUrun.getId(), yeniUrun.getAd(), yeniUrun.getFiyat() + " TL"});
+                tabloModeli.addRow(new Object[]{yeniUrun.getid(), yeniUrun.getAd(), yeniUrun.getFiyat() + " TL"});
                 toplamTutar += yeniUrun.getFiyat();
                 lblToplamTutar.setText("Toplam Tutar: " + String.format("%.2f", toplamTutar) + " TL");
 
@@ -71,9 +71,9 @@ public class SepetPenceresi extends JFrame {
         btnGeriAl.addActionListener(new ActionListener() {
             @Override 
             public void actionPerformed(ActionEvent e) {
-                if (!islemYigini.isEmpty()) {
+                if (!İslemYigini.isEmpty()) {
                     // Yığından çıkar (Custom Stack pop metodu)
-                    Urun cikarilanUrun = islemYigini.pop();
+                    Urun cikarilanUrun = İslemYigini.pop();
 
                     //Tablodan son satırı sil
                     tabloModeli.removeRow(tabloModeli.getRowCount() - 1);
@@ -92,7 +92,7 @@ public class SepetPenceresi extends JFrame {
         btnSepetiBosalt.addActionListener(new ActionListener() {
             @Override 
             public void actionPerformed(ActionEvent e) {
-                islemYigini.clear();
+                İslemYigini.clear();
                 tabloModeli.setRowCount(0);
                 toplamTutar = 0.0;
                 lblToplamTutar.setText("Toplam Tutar: 0.00 TL");
@@ -105,13 +105,13 @@ public class SepetPenceresi extends JFrame {
         btnSiparisiOnayla.addActionListener(new ActionListener() {
             @Override 
             public void actionPerformed(ActionEvent e) {
-                if (islemYigini.isEmpty()) {
+                if (İslemYigini.isEmpty()) {
                     JOptionPane.showMessageDialog(null, "Sepet boşken sipariş onaylanamaz!", "Hata", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
 
                 JOptionPane.showMessageDialog(null, "Sepet onaylandı ve sıradaki modüle aktarıldı!");
-                islemYigini.clear();
+                İslemYigini.clear();
                 tabloModeli.setRowCount(0);
                 toplamTutar = 0.0;
                 lblToplamTutar.setText("Toplam Tutar: 0.00 TL");
