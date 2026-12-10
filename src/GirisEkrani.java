@@ -9,6 +9,8 @@ public class GirisEkrani extends JFrame {
 
     UrunLinkedList sepet = new UrunLinkedList();
     İslemYigini islemGecmisi = new İslemYigini();
+    SiparisKuyrugu siparisKuyrugu = new SiparisKuyrugu();
+    Musteri aktifMusteri = new Musteri("Ahmet", "Alaca", 1, "ahmet@inonu.edu.tr", 35000.0);
 
     public GirisEkrani() {
 
@@ -123,9 +125,10 @@ btnKatolog.addActionListener(e-> {
 ekran.append ("---KATOLOG---\n"  + agac.inOrderListele());
 
 });
-btnSepet.addActionListener(e -> {
+btnSepet.addActionListener(e -> {;
 
     ekran.append("---SEPET---\n" + sepet.sepetiGetir() + "\n");
+    new SepetPenceresi(sepet, islemGecmisi, siparisKuyrugu, aktifMusteri).setVisible(true);
 });
 
 

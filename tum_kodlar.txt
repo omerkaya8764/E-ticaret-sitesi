@@ -1,78 +1,4 @@
-﻿=== İslemYigini.java ===
-
-
-
-public class İslemYigini {
-	
-	// YÄ±ÄŸÄ±nÄ±n en Ã¼stÃ¼ndeki dÃ¼ÄŸÃ¼mÃ¼ tutan referans
-	private Node top;
-	private int size; // Sepetteki toplam Ã¼rÃ¼n sayÄ±sÄ±
-	
-	// YÄ±ÄŸÄ±n dÃ¼ÄŸÃ¼mÃ¼ (Node) iÃ§ sÄ±nÄ±fÄ±
-	private class Node {
-		Urun data;
-		Node next;
-		
-		public Node(Urun data) {
-			this.data = data;
-			this.next = null;
-		}
-	}
-	
-	// Constructor
-	public İslemYigini() {
-		this.top = null;
-		this.size = 0;
-	}
-	
-	// YÄ±ÄŸÄ±n boÅŸ mu kontrolÃ¼ (isEmpty)
-	public boolean isEmpty() {
-		return top == null;
-	}
-	
-	// Sepete Ã¼rÃ¼n ekleme (push - LIFO mantÄ±ÄŸÄ±)[span_2](start_span)[span_2](end_span)
-	public void push(Urun product) {
-		Node newNode = new Node(product);
-		newNode.next = top; // Yeni dÃ¼ÄŸÃ¼m eski top`Ä± gÃ¶sterir
-		top = newNode;     // Top artÄ±k yeni dÃ¼ÄŸÃ¼m olur
-		size++;
-	}
-	
-	// Son eklenen Ã¼rÃ¼nÃ¼ Ã§Ä±karma / Geri al - Undo (pop)[span_3](start_span)[span_3](end_span)
-	public Urun pop() {
-		if (isEmpty()) {
-			System.out.println("UyarÄ±: Sepet boÅŸ, geri alÄ±nacak iÅŸlem yok!");
-			return null;
-		}
-		Urun poppedProduct = top.data; // En Ã¼stteki veriyi al
-		top = top.next;                  // Top bir alta kaydÄ±rÄ±lÄ±r
-		size--;
-		return poppedProduct;
-	}
-	
-	// En Ã¼stteki Ã¼rÃ¼nÃ¼ silmeden inceleme (peek)[span_4](start_span)[span_4](end_span)
-	public Urun peek() {
-		if (isEmpty()) {
-			return null;
-			
-		}
-		return top.data;
-	}
-	
-	// Sepeti tamamen boÅŸaltma (clear)[span_5](start_span)[span_5](end_span)
-	public void clear() {
-		top = null;
-		size = 0;
-	}
-	
-	// Sepetteki eleman sayÄ±sÄ±nÄ± dÃ¶ndÃ¼rme
-	public int size() {
-		return size;
-	}
-	
-
-}
-=== GirisEkrani.java ===
+﻿=== GirisEkrani.java ===
 import javax.swing.*;
 import java.awt.*;
 
@@ -83,14 +9,14 @@ public class GirisEkrani extends JFrame {
     UrunAgaci agac = new UrunAgaci();
 
     UrunLinkedList sepet = new UrunLinkedList();
-    İslemYigini islemGecmisi = new İslemYigini();
+    Ä°slemYigini islemGecmisi = new Ä°slemYigini();
 
     public GirisEkrani() {
 
         try {
             UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
         } catch (Exception ignored) {} // modern SWÄ°NG THEME
-
+Ã¶
 
 
         agac.urunEkle(new Urun(105, "Laptop", "Elektronik", 30000, 10));
@@ -255,6 +181,132 @@ public class Musteri {
         this.bakiye = bakiye;
     }
 }
+=== SepetPenceresi.java ===
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class SepetPenceresi extends JFrame {
+
+    private Ä°slemYigini Ä°slemYigini; // yazdÄ±ÄŸÄ±m Custom Stack sÄ±nÄ±fÄ±
+    private JTable tablo;
+    private DefaultTableModel tabloModeli;
+    private JLabel lblToplamTutar; 
+    private double toplamTutar = 0.0;
+
+    public SepetPenceresi() {
+        Ä°slemYigini = new Ä°slemYigini();
+
+        setTitle("Inonu Universitesi - Veri Yapilari MÃ¼ÅŸteri Sepeti");
+        setSize(700, 480);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+
+        // CanlÄ± Sepet Tablosu (GUI TasarÄ±mÄ±)
+        String[] sutunlar = {"ÃœrÃ¼n Kodu" , "ÃœrÃ¼n AdÄ±", "Birim Fiyat"};
+        tabloModeli = new DefaultTableModel(sutunlar, 0);
+        tablo = new JTable(tabloModeli);
+        add(new JScrollPane(tablo), BorderLayout.CENTER);
+
+        // Butonlar Paneli
+        JPanel altPanel = new JPanel();
+        altPanel.setLayout(new FlowLayout());
+
+        JButton btnUrunEkle = new JButton("ÃœrÃ¼n Ekle");
+        JButton btnGeriAl = new JButton("Son Ä°ÅŸlemi Geri Al(Undo)");
+        JButton btnSepetiBosalt = new JButton("Sepeti BoÅŸalt");
+        JButton btnSiparisiOnayla = new JButton("SipariÅŸi Onayla");
+
+        lblToplamTutar = new JLabel("Toplam Tutar: 0.00 TL");
+
+        altPanel.add(btnUrunEkle);
+        altPanel.add(btnGeriAl);
+        altPanel.add(btnSepetiBosalt);
+        altPanel.add(btnSiparisiOnayla);
+        altPanel.add(lblToplamTutar);
+
+        add(altPanel, BorderLayout.SOUTH);
+
+        // Buton AksiyonlarÄ± ve Stack(YÄ±ÄŸÄ±n) BaÄŸlantÄ±larÄ±
+
+        // 1.ÃœrÃ¼n Ekle Butonu -> push() Ã§aÄŸrÄ±sÄ±
+        btnUrunEkle.addActionListener(new ActionListener() {
+            @Override 
+            public void actionPerformed(ActionEvent e) {
+                String urunAdi = "ÃœrÃ¼n" + (Ä°slemYigini.size() + 1);
+                double fiyat = Math.round((Math.random() * 100 + 10) * 100.0) / 100.0;
+                Urun yeniUrun = new Urun(Ä°slemYigini.size() + 1, urunAdi, "Kategori1", fiyat, 1);
+
+                // YÄ±ÄŸÄ±na ekle (Custom Stack metodu)
+                Ä°slemYigini.push(yeniUrun);
+
+                // ArayÃ¼ze yansÄ±t
+                tabloModeli.addRow(new Object[]{yeniUrun.getid(), yeniUrun.getAd(), yeniUrun.getFiyat() + " TL"});
+                toplamTutar += yeniUrun.getFiyat();
+                lblToplamTutar.setText("Toplam Tutar: " + String.format("%.2f", toplamTutar) + " TL");
+
+            }
+        });
+
+        // 2.Geri Al Butonu (Undo) -> pop() Ã§aÄŸrÄ±sÄ±
+        btnGeriAl.addActionListener(new ActionListener() {
+            @Override 
+            public void actionPerformed(ActionEvent e) {
+                if (!Ä°slemYigini.isEmpty()) {
+                    // YÄ±ÄŸÄ±ndan Ã§Ä±kar (Custom Stack pop metodu)
+                    Urun cikarilanUrun = Ä°slemYigini.pop();
+
+                    //Tablodan son satÄ±rÄ± sil
+                    tabloModeli.removeRow(tabloModeli.getRowCount() - 1);
+                    toplamTutar -= cikarilanUrun.getFiyat();
+                    lblToplamTutar.setText("Toplam Tutar: " + String.format("%.2f", toplamTutar) + " TL");
+
+                    JOptionPane.showMessageDialog(null, "Geri alÄ±nan Ã¼rÃ¼n: " + cikarilanUrun.getAd());
+                } else {
+                    JOptionPane.showMessageDialog(null, "Sepette geri alÄ±nacak Ã¼rÃ¼n kalmadÄ±!", "UyarÄ±", JOptionPane.WARNING_MESSAGE);
+                }
+            }
+
+        });
+
+        // 3.Sepeti BoÅŸalt Butonu -> clear() Ã§aÄŸrÄ±sÄ±
+        btnSepetiBosalt.addActionListener(new ActionListener() {
+            @Override 
+            public void actionPerformed(ActionEvent e) {
+                Ä°slemYigini.clear();
+                tabloModeli.setRowCount(0);
+                toplamTutar = 0.0;
+                lblToplamTutar.setText("Toplam Tutar: 0.00 TL");
+                JOptionPane.showMessageDialog(null, "Sepet sÄ±fÄ±rlandÄ±.");
+
+            }
+        });
+
+        // 4. SipariÅŸi Onayla Butonu -> Order paketine aktarÄ±m
+        btnSiparisiOnayla.addActionListener(new ActionListener() {
+            @Override 
+            public void actionPerformed(ActionEvent e) {
+                if (Ä°slemYigini.isEmpty()) {
+                    JOptionPane.showMessageDialog(null, "Sepet boÅŸken sipariÅŸ onaylanamaz!", "Hata", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                JOptionPane.showMessageDialog(null, "Sepet onaylandÄ± ve sÄ±radaki modÃ¼le aktarÄ±ldÄ±!");
+                Ä°slemYigini.clear();
+                tabloModeli.setRowCount(0);
+                toplamTutar = 0.0;
+                lblToplamTutar.setText("Toplam Tutar: 0.00 TL");
+
+            }
+        });
+    }
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new SepetPenceresi().setVisible(true));
+    }
+}
 === Urun.java ===
 public class Urun {
 
@@ -280,10 +332,19 @@ public class Urun {
 
  }
 
+public int getid(){
 
+     return id;
+}
 
+public String getAd(){
 
+     return ad;
+}
+ public double getFiyat(){
 
+     return fiyat;
+ }
 
 
 
@@ -376,10 +437,15 @@ Dugum kok;
         }
 
         // Aranan ID daha kÃ¼Ã§Ã¼kse sola, daha bÃ¼yÃ¼kse saÄŸa git
-        if (arananId < mevcutDugum.urun.id()) {
+        if (arananId == mevcutDugum.urun.id) {
+            return mevcutDugum.urun;
+        }
+        if (arananId<mevcutDugum.urun.id){
             return urunAraRec(mevcutDugum.sol, arananId);
-        } else {
+        }
+        else {
             return urunAraRec(mevcutDugum.sag, arananId);
+
         }
     }
 
@@ -398,8 +464,10 @@ Dugum kok;
     private void inOrderRec(Dugum mevcutDugum, StringBuilder sb) {
         if (mevcutDugum != null) {
             inOrderRec(mevcutDugum.sol, sb);
-            sb.append("ID: ").append(mevcutDugum.urun.id() + " - Ad: " + mevcutDugum.urun.ad() + " - Fiyat: " + mevcutDugum.urun.fiyat());
-              .append("\n");
+            sb.append("ID: ").append(mevcutDugum.urun.id)
+                            .append(" -Ad: ").append(mevcutDugum.urun.ad)
+                            .append("-Fiyat: ").append(mevcutDugum.urun.fiyat)
+                            .append("TL\n");
             inOrderRec(mevcutDugum.sag, sb);
         }
     }
@@ -480,4 +548,78 @@ Dugum gecici=head.next;
 	}
 	
 }
+}
+=== İslemYigini.java ===
+
+
+
+public class Ä°slemYigini {
+	
+	// YÄ±ÄŸÄ±nÄ±n en Ã¼stÃ¼ndeki dÃ¼ÄŸÃ¼mÃ¼ tutan referans
+	private Node top;
+	private int size; // Sepetteki toplam Ã¼rÃ¼n sayÄ±sÄ±
+	
+	// YÄ±ÄŸÄ±n dÃ¼ÄŸÃ¼mÃ¼ (Node) iÃ§ sÄ±nÄ±fÄ±
+	private class Node {
+		Urun data;
+		Node next;
+		
+		public Node(Urun data) {
+			this.data = data;
+			this.next = null;
+		}
+	}
+	
+	// Constructor
+	public Ä°slemYigini() {
+		this.top = null;
+		this.size = 0;
+	}
+	
+	// YÄ±ÄŸÄ±n boÅŸ mu kontrolÃ¼ (isEmpty)
+	public boolean isEmpty() {
+		return top == null;
+	}
+	
+	// Sepete Ã¼rÃ¼n ekleme (push - LIFO mantÄ±ÄŸÄ±)[span_2](start_span)[span_2](end_span)
+	public void push(Urun product) {
+		Node newNode = new Node(product);
+		newNode.next = top; // Yeni dÃ¼ÄŸÃ¼m eski top`Ä± gÃ¶sterir
+		top = newNode;     // Top artÄ±k yeni dÃ¼ÄŸÃ¼m olur
+		size++;
+	}
+	
+	// Son eklenen Ã¼rÃ¼nÃ¼ Ã§Ä±karma / Geri al - Undo (pop)[span_3](start_span)[span_3](end_span)
+	public Urun pop() {
+		if (isEmpty()) {
+			System.out.println("UyarÄ±: Sepet boÅŸ, geri alÄ±nacak iÅŸlem yok!");
+			return null;
+		}
+		Urun poppedProduct = top.data; // En Ã¼stteki veriyi al
+		top = top.next;                  // Top bir alta kaydÄ±rÄ±lÄ±r
+		size--;
+		return poppedProduct;
+	}
+	
+	// En Ã¼stteki Ã¼rÃ¼nÃ¼ silmeden inceleme (peek)[span_4](start_span)[span_4](end_span)
+	public Urun peek() {
+		if (isEmpty()) {
+			return null;
+			
+		}
+		return top.data;
+	}
+	
+	// Sepeti tamamen boÅŸaltma (clear)[span_5](start_span)[span_5](end_span)
+	public void clear() {
+		top = null;
+		size = 0;
+	}
+	
+	// Sepetteki eleman sayÄ±sÄ±nÄ± dÃ¶ndÃ¼rme
+	public int size() {
+		return size;
+	}
+	
+
 }

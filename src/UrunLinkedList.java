@@ -72,4 +72,54 @@ Dugum gecici=head.next;
 	}
 	
 }
+public void temizle() {
+
+	head = null;
+
+}
+public void tabloyaAktar(javax.swing.table.DefaultTableModel model){
+	Dugum gecici = head;
+	while (gecici != null){
+		model.addRow(new Object [] {gecici.urun.id, gecici.urun.ad, gecici.urun.fiyat + "TL"});
+		gecici = gecici.next;
+	}
+}
+public double toplamTutarHesapla(){
+	double toplam =0.0;
+	Dugum gecici = head;
+	while (gecici != null){
+		toplam += gecici.urun.fiyat;
+		gecici = gecici.next;
+
+	}
+	return toplam;
+}
+
+
+public boolean stokKontrolEt() {
+	Dugum gecici = head;
+	while (gecici != null) {
+		if (gecici.urun.stok <= 0) {
+			return false;
+
+		}
+		gecici = gecici.next;
+	}
+	return true;
+
+}
+public void stoklariDus(){
+	Dugum gecici = head;
+	while (gecici != null) {
+		if(gecici.urun.stok >0){
+			gecici.urun.stok --;
+		}
+		gecici = gecici.next;
+	}
+}
+
+
+
+
+
 }
