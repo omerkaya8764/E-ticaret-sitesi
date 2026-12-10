@@ -16,7 +16,7 @@ public class SepetPenceresi extends JFrame {
     private double toplamTutar = 0.0;
 
 
-    public SepetPenceresi(UrunLinkedList sepet, İslemYigini islemGecmisi, SiparisKuyrugu siparisKuyrugu) {
+    public SepetPenceresi(UrunLinkedList sepet, İslemYigini islemGecmisi, SiparisKuyrugu siparisKuyrugu, Musteri musteri) {
         this.sepet = sepet;
         this.İslemYigini = islemGecmisi;
         this.siparisKuyrugu = siparisKuyrugu;
@@ -40,14 +40,14 @@ public class SepetPenceresi extends JFrame {
         JPanel altPanel = new JPanel();
         altPanel.setLayout(new FlowLayout());
 
-        JButton btnUrunEkle = new JButton("Ürün Ekle");
+
         JButton btnGeriAl = new JButton("Son İşlemi Geri Al(Undo)");
         JButton btnSepetiBosalt = new JButton("Sepeti Boşalt");
         JButton btnSiparisiOnayla = new JButton("Siparişi Onayla");
 
         lblToplamTutar = new JLabel("Toplam Tutar:" + String.format("%.2f", toplamTutar) + "TL");
 
-        altPanel.add(btnUrunEkle);
+
         altPanel.add(btnGeriAl);
         altPanel.add(btnSepetiBosalt);
         altPanel.add(btnSiparisiOnayla);
@@ -57,24 +57,7 @@ public class SepetPenceresi extends JFrame {
 
         // Buton Aksiyonları ve Stack(Yığın) Bağlantıları
 
-        // 1.Ürün Ekle Butonu -> push() çağrısı
-        btnUrunEkle.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                String urunAdi = "Ürün" + (İslemYigini.size() + 1);
-                double fiyat = Math.round((Math.random() * 100 + 10) * 100.0) / 100.0;
-                Urun yeniUrun = new Urun(İslemYigini.size() + 1, urunAdi, "Kategori1", fiyat, 1);
 
-                // Yığına ekle (Custom Stack metodu)
-                İslemYigini.push(yeniUrun);
-
-                // Arayüze yansıt
-                tabloModeli.addRow(new Object[]{yeniUrun.getid(), yeniUrun.getAd(), yeniUrun.getFiyat() + " TL"});
-                toplamTutar += yeniUrun.getFiyat();
-                lblToplamTutar.setText("Toplam Tutar: " + String.format("%.2f", toplamTutar) + " TL");
-
-            }
-        });
 
         // 2.Geri Al Butonu (Undo) -> pop() çağrısı
         btnGeriAl.addActionListener(new ActionListener() {
@@ -143,24 +126,15 @@ public class SepetPenceresi extends JFrame {
                 tabloModeli.setRowCount(0);
                 toplamTutar = 0.0;
                 lblToplamTutar.setText("Toplam Tutar : 0.00 TL");
-
-            }};
-
-
-
-
-
-
-                   siparisKuyrugu.enqueue("Müşteri Sepeti ("+ İslemYigini.size()+ "ürün)", toplamTutar);
-                JOptionPane.showMessageDialog(null, "Sepet onaylandı ve sıradaki modüle aktarıldı!");
-                İslemYigini.clear();
-                sepet.temizle();
-                tabloModeli.setRowCount(0);
-                toplamTutar = 0.0;
-                lblToplamTutar.setText("Toplam Tutar: 0.00 TL");
-
             }
-        });
+            });
+
+
+
+
+
+
+
     }
 
 

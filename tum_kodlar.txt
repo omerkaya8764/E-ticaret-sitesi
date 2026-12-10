@@ -10,13 +10,15 @@ public class GirisEkrani extends JFrame {
 
     UrunLinkedList sepet = new UrunLinkedList();
     Ä°slemYigini islemGecmisi = new Ä°slemYigini();
+    SiparisKuyrugu siparisKuyrugu = new SiparisKuyrugu();
+    Musteri aktifMusteri = new Musteri("Ahmet", "Alaca", 1, "ahmet@inonu.edu.tr", 35000.0);
 
     public GirisEkrani() {
 
         try {
             UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
         } catch (Exception ignored) {} // modern SWÄ°NG THEME
-Ã¶
+
 
 
         agac.urunEkle(new Urun(105, "Laptop", "Elektronik", 30000, 10));
@@ -76,33 +78,47 @@ public class GirisEkrani extends JFrame {
         add(new JScrollPane(ekran));
 
         btnAra.addActionListener(e -> {
+            try {
 
-            int id = Integer.parseInt(txtId.getText());
+                int id = Integer.parseInt(txtId.getText().trim());
 
-            Urun u = agac.urunAra(id);
+                Urun u = agac.urunAra(id);
 
-            if (u != null) {
-                ekran.append("Bulundu:" + u.ad + "-" + u.fiyat + "TL\n");
-            } else {
-                ekran.append("ÃœrÃ¼n bulunamadÄ± !");
+                if (u != null) {
+                    ekran.append("Bulundu:" + u.ad + "-" + u.fiyat + "TL\n");
+                } else {
+                    ekran.append("ÃœrÃ¼n bulunamadÄ± !");
 
+                }
+            } catch (NumberFormatException ex){
+                JOptionPane.showMessageDialog(this, "LÃ¼tfen geÃ§erli bir sayÄ±sal ÃœrÃ¼n ID giriniz", "HatalÄ± GiriÅŸ", JOptionPane.WARNING_MESSAGE);
             }
         });
 
         btnEkle.addActionListener(e -> {
 
+            try {
 
-            int id = Integer.parseInt(txtId.getText());
-            Urun u = agac.urunAra(id);
+                int id = Integer.parseInt(txtId.getText().trim());
+                Urun u = agac.urunAra(id);
 
 
-            if (u != null) {
+                if (u != null) {
+                    if (u.stok <= 0) {
+                        ekran.append("UyarÄ± : " + u.ad + "stoÄŸu tÃ¼kendi! \n");
+                        return;
+                    }
 
-                sepet.addLast(u);
-                islemGecmisi.push(u);
-                ekran.append("Sepete eklendi : " + u.ad + "\n");
 
-            }
+                    sepet.addLast(u);
+                    islemGecmisi.push(u);
+                    ekran.append("Sepete eklendi : " + u.ad + "\n");
+
+                }
+            }catch (NumberFormatException ex ){
+                JOptionPane.showMessageDialog(this , "LÃ¼tfen geÃ§erli bir sayÄ±sal ID girin", "HatalÄ± GiriÅŸ", JOptionPane.WARNING_MESSAGE);
+
+                }
         });
 btnGeriAl.addActionListener(e -> {
 
@@ -127,6 +143,7 @@ ekran.append ("---KATOLOG---\n"  + agac.inOrderListele());
 btnSepet.addActionListener(e -> {
 
     ekran.append("---SEPET---\n" + sepet.sepetiGetir() + "\n");
+    new SepetPenceresi(sepet, islemGecmisi, siparisKuyrugu, aktifMusteri).setVisible(true);
 });
 
 
@@ -190,39 +207,48 @@ import java.awt.event.ActionListener;
 
 public class SepetPenceresi extends JFrame {
 
-    private Ä°slemYigini Ä°slemYigini; // yazdÄ±ÄŸÄ±m Custom Stack sÄ±nÄ±fÄ±
+    private Ä°slemYigini Ä°slemYigini;// yazdÄ±ÄŸÄ±m Custom Stack sÄ±nÄ±fÄ±
+    private UrunLinkedList sepet;
+    private SiparisKuyrugu siparisKuyrugu;
+    private Musteri musteri;
     private JTable tablo;
     private DefaultTableModel tabloModeli;
-    private JLabel lblToplamTutar; 
+    private JLabel lblToplamTutar;
     private double toplamTutar = 0.0;
 
-    public SepetPenceresi() {
-        Ä°slemYigini = new Ä°slemYigini();
+
+    public SepetPenceresi(UrunLinkedList sepet, Ä°slemYigini islemGecmisi, SiparisKuyrugu siparisKuyrugu, Musteri musteri) {
+        this.sepet = sepet;
+        this.Ä°slemYigini = islemGecmisi;
+        this.siparisKuyrugu = siparisKuyrugu;
+        this.musteri = musteri;
 
         setTitle("Inonu Universitesi - Veri Yapilari MÃ¼ÅŸteri Sepeti");
         setSize(700, 480);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
         // CanlÄ± Sepet Tablosu (GUI TasarÄ±mÄ±)
-        String[] sutunlar = {"ÃœrÃ¼n Kodu" , "ÃœrÃ¼n AdÄ±", "Birim Fiyat"};
+        String[] sutunlar = {"ÃœrÃ¼n Kodu", "ÃœrÃ¼n AdÄ±", "Birim Fiyat"};
         tabloModeli = new DefaultTableModel(sutunlar, 0);
         tablo = new JTable(tabloModeli);
         add(new JScrollPane(tablo), BorderLayout.CENTER);
+        sepet.tabloyaAktar(tabloModeli);
+        toplamTutar = sepet.toplamTutarHesapla();
 
         // Butonlar Paneli
         JPanel altPanel = new JPanel();
         altPanel.setLayout(new FlowLayout());
 
-        JButton btnUrunEkle = new JButton("ÃœrÃ¼n Ekle");
+
         JButton btnGeriAl = new JButton("Son Ä°ÅŸlemi Geri Al(Undo)");
         JButton btnSepetiBosalt = new JButton("Sepeti BoÅŸalt");
         JButton btnSiparisiOnayla = new JButton("SipariÅŸi Onayla");
 
-        lblToplamTutar = new JLabel("Toplam Tutar: 0.00 TL");
+        lblToplamTutar = new JLabel("Toplam Tutar:" + String.format("%.2f", toplamTutar) + "TL");
 
-        altPanel.add(btnUrunEkle);
+
         altPanel.add(btnGeriAl);
         altPanel.add(btnSepetiBosalt);
         altPanel.add(btnSiparisiOnayla);
@@ -232,32 +258,16 @@ public class SepetPenceresi extends JFrame {
 
         // Buton AksiyonlarÄ± ve Stack(YÄ±ÄŸÄ±n) BaÄŸlantÄ±larÄ±
 
-        // 1.ÃœrÃ¼n Ekle Butonu -> push() Ã§aÄŸrÄ±sÄ±
-        btnUrunEkle.addActionListener(new ActionListener() {
-            @Override 
-            public void actionPerformed(ActionEvent e) {
-                String urunAdi = "ÃœrÃ¼n" + (Ä°slemYigini.size() + 1);
-                double fiyat = Math.round((Math.random() * 100 + 10) * 100.0) / 100.0;
-                Urun yeniUrun = new Urun(Ä°slemYigini.size() + 1, urunAdi, "Kategori1", fiyat, 1);
 
-                // YÄ±ÄŸÄ±na ekle (Custom Stack metodu)
-                Ä°slemYigini.push(yeniUrun);
-
-                // ArayÃ¼ze yansÄ±t
-                tabloModeli.addRow(new Object[]{yeniUrun.getid(), yeniUrun.getAd(), yeniUrun.getFiyat() + " TL"});
-                toplamTutar += yeniUrun.getFiyat();
-                lblToplamTutar.setText("Toplam Tutar: " + String.format("%.2f", toplamTutar) + " TL");
-
-            }
-        });
 
         // 2.Geri Al Butonu (Undo) -> pop() Ã§aÄŸrÄ±sÄ±
         btnGeriAl.addActionListener(new ActionListener() {
-            @Override 
+            @Override
             public void actionPerformed(ActionEvent e) {
                 if (!Ä°slemYigini.isEmpty()) {
                     // YÄ±ÄŸÄ±ndan Ã§Ä±kar (Custom Stack pop metodu)
                     Urun cikarilanUrun = Ä°slemYigini.pop();
+                    sepet.urunSil(cikarilanUrun.id);
 
                     //Tablodan son satÄ±rÄ± sil
                     tabloModeli.removeRow(tabloModeli.getRowCount() - 1);
@@ -274,9 +284,10 @@ public class SepetPenceresi extends JFrame {
 
         // 3.Sepeti BoÅŸalt Butonu -> clear() Ã§aÄŸrÄ±sÄ±
         btnSepetiBosalt.addActionListener(new ActionListener() {
-            @Override 
+            @Override
             public void actionPerformed(ActionEvent e) {
                 Ä°slemYigini.clear();
+                sepet.temizle();
                 tabloModeli.setRowCount(0);
                 toplamTutar = 0.0;
                 lblToplamTutar.setText("Toplam Tutar: 0.00 TL");
@@ -287,26 +298,152 @@ public class SepetPenceresi extends JFrame {
 
         // 4. SipariÅŸi Onayla Butonu -> Order paketine aktarÄ±m
         btnSiparisiOnayla.addActionListener(new ActionListener() {
-            @Override 
+            @Override
             public void actionPerformed(ActionEvent e) {
                 if (Ä°slemYigini.isEmpty()) {
                     JOptionPane.showMessageDialog(null, "Sepet boÅŸken sipariÅŸ onaylanamaz!", "Hata", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
+                if (!sepet.stokKontrolEt()) {
+                    JOptionPane.showMessageDialog(null, "Sepetteki Ã¼rÃ¼nlerden birinin stoÄŸu tÃ¼kendi!", "Stok HatasÄ±", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                if (musteri.bakiye < toplamTutar) {
+                    JOptionPane.showMessageDialog(null, " Yetersiz Bakiye! Mevcut Bakiye:" + musteri.bakiye + "TL", "Bakiye HatasÄ±", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                // BAKIYE STOKTAN DUSULUR
 
-                JOptionPane.showMessageDialog(null, "Sepet onaylandÄ± ve sÄ±radaki modÃ¼le aktarÄ±ldÄ±!");
+                musteri.bakiye -= toplamTutar;
+                sepet.stoklariDus();
+
+                // 4. KUYRUGA EKLENÄ°R VE MESAJ GOSTERÄ°LÄ°R
+                siparisKuyrugu.enqueue("MÃ¼ÅŸteri Sepeti (" + Ä°slemYigini.size() + "Ã¼rÃ¼n)", toplamTutar);
+                JOptionPane.showMessageDialog(null, "SipariÅŸ onaylandÄ±! \n Kalan Bakiye: " + String.format("%.2f", musteri.bakiye) + "TL");
+
+                // EN SON SEPET TEMÄ°ZLEME
                 Ä°slemYigini.clear();
+                sepet.temizle();
                 tabloModeli.setRowCount(0);
                 toplamTutar = 0.0;
-                lblToplamTutar.setText("Toplam Tutar: 0.00 TL");
-
+                lblToplamTutar.setText("Toplam Tutar : 0.00 TL");
             }
-        });
+            });
+
+
+
+
+
+
+
     }
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new SepetPenceresi().setVisible(true));
+
+
+}
+=== SiparisKuyrugu.java ===
+public class SiparisKuyrugu {
+
+    private class Node {
+        String siparisOzeti;
+        double toplamTutar;
+        Node next;
+
+        public Node(String siparisOzeti, double toplamTutar) {
+            this.siparisOzeti = siparisOzeti;
+            this.toplamTutar = toplamTutar;
+            this.next = null;
+        }
+    }
+
+    private Node front; //kuyruk baÅŸÄ±
+    private Node rear;  // kuyruk sonu
+    private int size;
+
+    public SiparisKuyrugu() {
+        this.front = null;
+        this.rear = null;
+        this.size = 0;
+    }
+
+    public boolean isEmpty() {
+        return front == null;
+
+    }
+
+    public void enqueue(String siparisOzeti, double toplamTutar) {
+        Node yeniNode = new Node(siparisOzeti, toplamTutar);
+        if (isEmpty()) {
+
+            front = yeniNode;
+            rear = yeniNode;
+        } else {
+
+            rear.next = yeniNode;
+            rear = yeniNode;
+        }
+        size++;
+    }
+
+    public String dequeue() {
+
+        if (isEmpty()) {
+            return "Bekleyen sipariÅŸ yok.";
+
+        }
+
+        String islenen = front.siparisOzeti + " (" + String.format("%.2f", front.toplamTutar) + "TL";
+        front = front.next;
+        if (front == null) {
+            rear = null;
+
+        }
+        size--;
+        return islenen;
+    }
+
+
+    // KUYRUKTA BEKLEYEN TUM SIPARISLERI LÄ°STELE
+
+    public String kuyruguListele() {
+        if (isEmpty()) {
+            return "Kuyrukta bekleyen sipariÅŸ bulunmuyor.";
+        }
+        StringBuilder sb = new StringBuilder();
+        Node gecici = front;
+        int sira = 1;
+        while (gecici != null) {
+            sb.append(sira).append(".SipariÅŸ  :")
+                    .append(gecici.siparisOzeti)
+                    .append(" - Tutar :").append(String.format("%.2f", gecici.toplamTutar)).append("TL\n");
+            gecici = gecici.next;
+            sira++;
+
+        }
+        return sb.toString();
+
+    }
+
+    public int size() {
+        return size;
+
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 === Urun.java ===
 public class Urun {
 
@@ -548,6 +685,56 @@ Dugum gecici=head.next;
 	}
 	
 }
+public void temizle() {
+
+	head = null;
+
+}
+public void tabloyaAktar(javax.swing.table.DefaultTableModel model){
+	Dugum gecici = head;
+	while (gecici != null){
+		model.addRow(new Object [] {gecici.urun.id, gecici.urun.ad, gecici.urun.fiyat + "TL"});
+		gecici = gecici.next;
+	}
+}
+public double toplamTutarHesapla(){
+	double toplam =0.0;
+	Dugum gecici = head;
+	while (gecici != null){
+		toplam += gecici.urun.fiyat;
+		gecici = gecici.next;
+
+	}
+	return toplam;
+}
+
+
+public boolean stokKontrolEt() {
+	Dugum gecici = head;
+	while (gecici != null) {
+		if (gecici.urun.stok <= 0) {
+			return false;
+
+		}
+		gecici = gecici.next;
+	}
+	return true;
+
+}
+public void stoklariDus(){
+	Dugum gecici = head;
+	while (gecici != null) {
+		if(gecici.urun.stok >0){
+			gecici.urun.stok --;
+		}
+		gecici = gecici.next;
+	}
+}
+
+
+
+
+
 }
 === İslemYigini.java ===
 

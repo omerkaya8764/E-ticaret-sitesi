@@ -77,33 +77,47 @@ public class GirisEkrani extends JFrame {
         add(new JScrollPane(ekran));
 
         btnAra.addActionListener(e -> {
+            try {
 
-            int id = Integer.parseInt(txtId.getText());
+                int id = Integer.parseInt(txtId.getText().trim());
 
-            Urun u = agac.urunAra(id);
+                Urun u = agac.urunAra(id);
 
-            if (u != null) {
-                ekran.append("Bulundu:" + u.ad + "-" + u.fiyat + "TL\n");
-            } else {
-                ekran.append("Ürün bulunamadı !");
+                if (u != null) {
+                    ekran.append("Bulundu:" + u.ad + "-" + u.fiyat + "TL\n");
+                } else {
+                    ekran.append("Ürün bulunamadı !");
 
+                }
+            } catch (NumberFormatException ex){
+                JOptionPane.showMessageDialog(this, "Lütfen geçerli bir sayısal Ürün ID giriniz", "Hatalı Giriş", JOptionPane.WARNING_MESSAGE);
             }
         });
 
         btnEkle.addActionListener(e -> {
 
+            try {
 
-            int id = Integer.parseInt(txtId.getText());
-            Urun u = agac.urunAra(id);
+                int id = Integer.parseInt(txtId.getText().trim());
+                Urun u = agac.urunAra(id);
 
 
-            if (u != null) {
+                if (u != null) {
+                    if (u.stok <= 0) {
+                        ekran.append("Uyarı : " + u.ad + "stoğu tükendi! \n");
+                        return;
+                    }
 
-                sepet.addLast(u);
-                islemGecmisi.push(u);
-                ekran.append("Sepete eklendi : " + u.ad + "\n");
 
-            }
+                    sepet.addLast(u);
+                    islemGecmisi.push(u);
+                    ekran.append("Sepete eklendi : " + u.ad + "\n");
+
+                }
+            }catch (NumberFormatException ex ){
+                JOptionPane.showMessageDialog(this , "Lütfen geçerli bir sayısal ID girin", "Hatalı Giriş", JOptionPane.WARNING_MESSAGE);
+
+                }
         });
 btnGeriAl.addActionListener(e -> {
 
@@ -125,7 +139,7 @@ btnKatolog.addActionListener(e-> {
 ekran.append ("---KATOLOG---\n"  + agac.inOrderListele());
 
 });
-btnSepet.addActionListener(e -> {;
+btnSepet.addActionListener(e -> {
 
     ekran.append("---SEPET---\n" + sepet.sepetiGetir() + "\n");
     new SepetPenceresi(sepet, islemGecmisi, siparisKuyrugu, aktifMusteri).setVisible(true);
