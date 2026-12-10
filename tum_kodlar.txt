@@ -3,7 +3,66 @@ import javax.swing.*;
 import java.awt.*;
 
 
+
+
 public class GirisEkrani extends JFrame {
+
+    Musteri musteri= new Musteri("Ahmet", "YILDIZ", 1, "quasar@inonu.edu.tr", 35000.0, "123456789");
+
+
+    public GirisEkrani() {
+
+
+        setTitle("Ä°nonu Store- GiriÅŸ");
+        setSize(350, 220);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new GridLayout(5, 1, 5, 5));
+
+        JTextField txtMail = new JTextField("quasar@inonu.edu.tr");
+        JPasswordField txtSifre = new JPasswordField("123456789");
+        JButton btnGiris = new JButton("GiriÅŸ Yap");
+
+        add(new JLabel("E-Posta"));
+        add(txtMail);
+        add(new JLabel("Åžifre"));
+        add(txtSifre);
+        add(btnGiris);
+
+        btnGiris.addActionListener(e -> {
+            String sifre = new String(txtSifre.getPassword());
+            if (txtMail.getText().trim().equals(musteri.mail) && sifre.equals(musteri.sifre)) {
+                new MagazaEkrani(musteri).setVisible(true);
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(this, "HatalÄ± e-posta veya ÅŸifre!");
+            }
+
+
+        });
+    }
+    public static void main (String[] args){
+
+        new GirisEkrani().setVisible(true);
+
+
+
+
+    }
+
+
+
+
+
+
+
+}
+=== MagazaEkrani.java ===
+import javax.swing.*;
+import java.awt.*;
+
+
+public class MagazaEkrani extends JFrame {
 
 
     UrunAgaci agac = new UrunAgaci();
@@ -11,23 +70,67 @@ public class GirisEkrani extends JFrame {
     UrunLinkedList sepet = new UrunLinkedList();
     Ä°slemYigini islemGecmisi = new Ä°slemYigini();
     SiparisKuyrugu siparisKuyrugu = new SiparisKuyrugu();
-    Musteri aktifMusteri = new Musteri("Ahmet", "Alaca", 1, "ahmet@inonu.edu.tr", 35000.0);
+    Musteri aktifMusteri;
 
-    public GirisEkrani() {
+
+    public MagazaEkrani(Musteri musteri) {
+        this.aktifMusteri = musteri;
 
         try {
             UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
-        } catch (Exception ignored) {} // modern SWÄ°NG THEME
-
+        } catch (Exception ignored) {
+        } // modern SWÄ°NG THEME
 
 
         agac.urunEkle(new Urun(105, "Laptop", "Elektronik", 30000, 10));
         agac.urunEkle(new Urun(102, "Klavye", "Aksesuar", 1500, 25));
         agac.urunEkle(new Urun(108, "Mouse", "Aksesuar", 800, 30));
+        agac.urunEkle(new Urun(132, "iPhone 15 Pro", "Telefon", 64000, 7));
+        agac.urunEkle(new Urun(118, "Samsung Galaxy S24", "Telefon", 48000, 11));
+        agac.urunEkle(new Urun(145, "PlayStation 5 Slim", "Oyun Konsolu", 24500, 6));
+        agac.urunEkle(new Urun(114, "Xbox Series X", "Oyun Konsolu", 23000, 9));
+        agac.urunEkle(new Urun(126, "iPad Air M2", "Tablet", 26000, 14));
+        agac.urunEkle(new Urun(139, "RTX 4070 Ekran KartÄ±", "DonanÄ±m", 27500, 5));
+        agac.urunEkle(new Urun(121, "Ryzen 7 7800X3D Ä°ÅŸlemci", "DonanÄ±m", 14800, 8));
+        agac.urunEkle(new Urun(148, "32GB DDR5 RAM Kit", "DonanÄ±m", 4600, 19));
+        agac.urunEkle(new Urun(116, "2TB M.2 NVMe SSD", "Depolama", 5200, 16));
+        agac.urunEkle(new Urun(129, "850W ModÃ¼ler GÃ¼Ã§ KaynaÄŸÄ±", "DonanÄ±m", 4900, 10));
+        agac.urunEkle(new Urun(142, "SÄ±vÄ± SoÄŸutucu 360mm", "DonanÄ±m", 5400, 7));
+        agac.urunEkle(new Urun(113, "RGB Oyuncu KasasÄ±", "DonanÄ±m", 3800, 12));
+        agac.urunEkle(new Urun(135, "32\" 4K Curved MonitÃ¶r", "Ekran", 13500, 6));
+        agac.urunEkle(new Urun(123, "AirPods Pro 2", "Ses", 8900, 18));
+        agac.urunEkle(new Urun(150, "JBL Bluetooth HoparlÃ¶r", "Ses", 3400, 21));
+        agac.urunEkle(new Urun(119, "StÃ¼dyo Kondenser Mikrofon", "Ses", 3100, 13));
+        agac.urunEkle(new Urun(137, "Direksiyon Seti G29", "Oyun EkipmanÄ±", 12800, 4));
+        agac.urunEkle(new Urun(124, "DualSense Oyun Kolu", "Oyun EkipmanÄ±", 3200, 24));
+        agac.urunEkle(new Urun(146, "4K Aksiyon KamerasÄ±", "Kamera", 11500, 8));
+        agac.urunEkle(new Urun(115, "Ring Light YayÄ±n IÅŸÄ±ÄŸÄ±", "Aksesuar", 850, 28));
+        agac.urunEkle(new Urun(131, "100W GaN HÄ±zlÄ± Åžarj AdaptÃ¶rÃ¼", "Aksesuar", 1450, 32));
+        agac.urunEkle(new Urun(140, "20000mAh Powerbank", "Aksesuar", 1650, 27));
+        agac.urunEkle(new Urun(117, "Wi-Fi 6 Gaming Router", "AÄŸ", 3900, 9));
+        agac.urunEkle(new Urun(128, "Mesh Wi-Fi Sistemi", "AÄŸ", 4700, 7));
+        agac.urunEkle(new Urun(144, "AkÄ±llÄ± Robot SÃ¼pÃ¼rge", "Ev ElektroniÄŸi", 14200, 6));
+        agac.urunEkle(new Urun(120, "Espresso Kahve Makinesi", "Ev ElektroniÄŸi", 9800, 5));
+        agac.urunEkle(new Urun(134, "Hava Temizleyici Pro", "Ev ElektroniÄŸi", 6200, 11));
+        agac.urunEkle(new Urun(149, "AkÄ±llÄ± LED Åžerit 5m", "AydÄ±nlatma", 650, 40));
+        agac.urunEkle(new Urun(122, "MasaÃ¼stÃ¼ MonitÃ¶r LambasÄ±", "AydÄ±nlatma", 1250, 17));
+        agac.urunEkle(new Urun(138, "Elektrikli YÃ¼kseklik AyarlÄ± Masa", "Mobilya", 11200, 3));
+        agac.urunEkle(new Urun(125, "Ergonomik Ã‡alÄ±ÅŸma KoltuÄŸu", "Mobilya", 6800, 7));
+        agac.urunEkle(new Urun(147, "XXL Oyuncu Mousepad", "Aksesuar", 450, 50));
+        agac.urunEkle(new Urun(127, "AlÃ¼minyum Laptop StandÄ±", "Aksesuar", 750, 35));
+        agac.urunEkle(new Urun(136, "Thunderbolt 4 Dock Ä°stasyonu", "Aksesuar", 5800, 8));
+        agac.urunEkle(new Urun(141, "Harici 4TB TaÅŸÄ±nabilir Disk", "Depolama", 4100, 15));
+        agac.urunEkle(new Urun(130, "SD Kart Okuyucu USB 3.2", "Aksesuar", 380, 45));
+        agac.urunEkle(new Urun(143, "AkÄ±llÄ± Bileklik Band 8", "Giyilebilir", 1300, 26));
+        agac.urunEkle(new Urun(133, "VR Sanal GerÃ§eklik GÃ¶zlÃ¼ÄŸÃ¼", "Oyun Konsolu", 19500, 5));
+        agac.urunEkle(new Urun(151, "Lazer Renkli YazÄ±cÄ±", "Ofis", 8400, 6));
+        agac.urunEkle(new Urun(152, "Grafik Ã‡izim Tableti", "TasarÄ±m", 3600, 12));
+
+// BU KISIM BÄ°RAZ HAMALLIK OLDUGU Ä°CÄ°N COPY PASTE YAPTIM LÃœTFEN KUSURUMA BAKMAYIN AMA MANTIK TEK SATIR SONRASI AYNI
 
 
-        setTitle("E-Ticaret demo");
-        setSize(540, 420);
+        setTitle("Ä°nÃ¶nÃ¼ Store - Online MaÄŸaza");
+        setSize(950, 80);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(new FlowLayout());
         getContentPane().setBackground(new Color(241, 245, 249));  // SWÄ°NG MODERNÄ°ZE
@@ -35,7 +138,7 @@ public class GirisEkrani extends JFrame {
 
         JTextField txtId = new JTextField(10);
         JButton btnAra = new JButton("AÄŸaÃ§ta Ara");
-        JButton btnKatolog =new  JButton("TÃ¼m KataloÄŸu Listele");
+        JButton btnKatolog = new JButton("TÃ¼m KataloÄŸu Listele");
         JButton btnEkle = new JButton("Sepete Ekle");
         JButton btnSepet = new JButton("Sepeti GÃ¶ster");
         JButton btnGeriAl = new JButton("Son Ekleneni Geri Al");
@@ -47,7 +150,7 @@ public class GirisEkrani extends JFrame {
         btnEkle.setBackground(new Color(234, 88, 12));
         btnEkle.setForeground(Color.WHITE);
         btnEkle.setFont(butonFont);
-                                                                       // SWÄ°NG GÃ–RSEL TEMASI Ä°Ã‡Ä°N YAPAY ZEKADAN ALINAN RENKLER VE PARAMETRELER
+        // SWÄ°NG GÃ–RSEL TEMASI Ä°Ã‡Ä°N YAPAY ZEKADAN ALINAN RENKLER VE PARAMETRELER
         btnGeriAl.setBackground(new Color(220, 38, 38));
         btnGeriAl.setForeground(Color.WHITE);
         btnGeriAl.setFont(butonFont);
@@ -65,9 +168,6 @@ public class GirisEkrani extends JFrame {
         ekran.setFont(new Font("Consolas", Font.PLAIN, 13));
 
 
-
-
-
         add(new JLabel("ÃœrÃ¼n ID (102, 105, 108):"));
         add(txtId);
         add(btnAra);
@@ -75,6 +175,28 @@ public class GirisEkrani extends JFrame {
         add(btnEkle);
         add(btnSepet);
         add(btnGeriAl);
+        // ÃœRÃœN KARTLARI GÄ°RÄ°Åž YERÄ°
+        JPanel kartPanel = new JPanel(new GridLayout(0, 4, 8, 8));
+        for (Urun u : agac.tumUrunleriDiziyeAktar()) {
+            JButton btnKart = new JButton("<html><b>" + u.ad + "</b> (#" + u.id + ")<br>" + u.fiyat + "TL | Stok :" + u.stok + "</html>");
+            btnKart.addActionListener(e -> {
+                if (u.stok > 0) {
+                    sepet.addLast(u);
+                    islemGecmisi.push(u);
+                    ekran.append("Sepete eklendi : " + u.ad + "\n");
+
+                } else {
+                    ekran.append("UyarÄ±: " + u.ad + "stoÄŸu tÃ¼kendi !\n");
+                }
+
+            });
+            kartPanel.add(btnKart);
+        }
+        JScrollPane kartScroll = new JScrollPane(kartPanel);
+        kartScroll.setPreferredSize(new Dimension(890, 360));
+        add(kartScroll);
+
+
         add(new JScrollPane(ekran));
 
         btnAra.addActionListener(e -> {
@@ -90,7 +212,7 @@ public class GirisEkrani extends JFrame {
                     ekran.append("ÃœrÃ¼n bulunamadÄ± !");
 
                 }
-            } catch (NumberFormatException ex){
+            } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(this, "LÃ¼tfen geÃ§erli bir sayÄ±sal ÃœrÃ¼n ID giriniz", "HatalÄ± GiriÅŸ", JOptionPane.WARNING_MESSAGE);
             }
         });
@@ -115,44 +237,38 @@ public class GirisEkrani extends JFrame {
                     ekran.append("Sepete eklendi : " + u.ad + "\n");
 
                 }
-            }catch (NumberFormatException ex ){
-                JOptionPane.showMessageDialog(this , "LÃ¼tfen geÃ§erli bir sayÄ±sal ID girin", "HatalÄ± GiriÅŸ", JOptionPane.WARNING_MESSAGE);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "LÃ¼tfen geÃ§erli bir sayÄ±sal ID girin", "HatalÄ± GiriÅŸ", JOptionPane.WARNING_MESSAGE);
 
-                }
+            }
         });
-btnGeriAl.addActionListener(e -> {
+        btnGeriAl.addActionListener(e -> {
 
 
-    Urun geriAlinan = islemGecmisi.pop();
-    if(geriAlinan != null){
-         sepet.urunSil(geriAlinan.id);
-        ekran.append("Geri alÄ±ndÄ±:" + geriAlinan.ad + "\n");
+            Urun geriAlinan = islemGecmisi.pop();
+            if (geriAlinan != null) {
+                sepet.urunSil(geriAlinan.id);
+                ekran.append("Geri alÄ±ndÄ±:" + geriAlinan.ad + "\n");
+
+            } else {
+                ekran.append("Geri alÄ±nacak Ã¼rÃ¼n yok ! \n");
+            }
+        });
+
+        btnKatolog.addActionListener(e -> {
+
+            ekran.append("---KATOLOG---\n" + agac.inOrderListele());
+
+        });
+        btnSepet.addActionListener(e -> {
+
+            ekran.append("---SEPET---\n" + sepet.sepetiGetir() + "\n");
+            new SepetPenceresi(sepet, islemGecmisi, siparisKuyrugu, aktifMusteri).setVisible(true);
+        });
+
 
     }
 
-    else {
-        ekran.append("Geri alÄ±nacak Ã¼rÃ¼n yok ! \n");
-    }
-});
-
-btnKatolog.addActionListener(e-> {
-
-ekran.append ("---KATOLOG---\n"  + agac.inOrderListele());
-
-});
-btnSepet.addActionListener(e -> {
-
-    ekran.append("---SEPET---\n" + sepet.sepetiGetir() + "\n");
-    new SepetPenceresi(sepet, islemGecmisi, siparisKuyrugu, aktifMusteri).setVisible(true);
-});
-
-
-    }
-
-    public static void main(String[] args) {
-
-        new GirisEkrani().setVisible(true);
-    }
 }
 === Main.java ===
 public class Main {
@@ -189,13 +305,15 @@ public class Musteri {
     int id;
     String mail;
     double bakiye;
+    String sifre;
 
-    public Musteri(String ad, String soyad, int id, String mail, double bakiye) {
+    public Musteri(String ad, String soyad, int id, String mail, double bakiye ,String sifre) {
         this.ad = ad;
         this.soyad = soyad;
         this.id = id;
         this.mail = mail;
         this.bakiye = bakiye;
+        this.sifre = sifre;
     }
 }
 === SepetPenceresi.java ===
@@ -608,6 +726,37 @@ Dugum kok;
             inOrderRec(mevcutDugum.sag, sb);
         }
     }
+    // Ã¼rÃ¼n kartlarÄ±
+
+    public int dugumSayisi(){
+        return dugumSayisiRec(kok);
+
+    }
+    private int dugumSayisiRec(Dugum dugum){
+        if (dugum == null) return 0;
+        return 1 + dugumSayisiRec(dugum.sol) +dugumSayisiRec(dugum.sag);
+
+    }
+    public Urun[] tumUrunleriDiziyeAktar(){
+        Urun[] dizi = new  Urun[dugumSayisi()];
+        diziyeDoldurRec (kok, dizi, new int[] {0});
+        return dizi;
+    }
+    private void diziyeDoldurRec(Dugum dugum, Urun[] dizi,int[] indeks){
+        if(dugum != null){
+            diziyeDoldurRec(dugum.sol, dizi, indeks);
+            dizi[indeks[0]++] = dugum.urun;
+            diziyeDoldurRec(dugum.sag, dizi, indeks);
+        }
+
+    }
+
+
+
+
+
+
+
 
 }
 === UrunLinkedList.java ===
