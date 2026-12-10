@@ -116,5 +116,36 @@ Dugum kok;
             inOrderRec(mevcutDugum.sag, sb);
         }
     }
+    // ürün kartları
+
+    public int dugumSayisi(){
+        return dugumSayisiRec(kok);
+
+    }
+    private int dugumSayisiRec(Dugum dugum){
+        if (dugum == null) return 0;
+        return 1 + dugumSayisiRec(dugum.sol) +dugumSayisiRec(dugum.sag);
+
+    }
+    public Urun[] tumUrunleriDiziyeAktar(){
+        Urun[] dizi = new  Urun[dugumSayisi()];
+        diziyeDoldurRec (kok, dizi, new int[] {0});
+        return dizi;
+    }
+    private void diziyeDoldurRec(Dugum dugum, Urun[] dizi,int[] indeks){
+        if(dugum != null){
+            diziyeDoldurRec(dugum.sol, dizi, indeks);
+            dizi[indeks[0]++] = dugum.urun;
+            diziyeDoldurRec(dugum.sag, dizi, indeks);
+        }
+
+    }
+
+
+
+
+
+
+
 
 }
