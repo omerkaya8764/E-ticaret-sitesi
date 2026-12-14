@@ -1,7 +1,7 @@
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.DefaultTableModel;
-import java.art.*;
+import java.awt.*;
 
 public class KargoPaneli extends JFrame {
 
@@ -23,7 +23,7 @@ public class KargoPaneli extends JFrame {
         getContentPane().setBackground(new Color(241,245,249));
 
         //1. ÜST BİLGİ ÇUBUĞU
-        JPanel ustpanel = new JPanel(new BorderLayout(15,5));
+        JPanel ustPanel = new JPanel(new BorderLayout(15,5));
         ustPanel.setBackground(new Color(15,23,42));
         ustPanel.setBorder(new EmptyBorder(14,20,14,20));
 
@@ -32,16 +32,16 @@ public class KargoPaneli extends JFrame {
         lblBekleyenSayi.setFont(new Font("Segoe UI", Font.BOLD,16));
 
         lblSiradakiSiparis = new JLabel("Sıradaki İlk sipariş (Peek): Kuyruk Boş");
-        lblSiradakiSiparis.setForeground(Color.WHİTE);
+        lblSiradakiSiparis.setForeground(Color.WHITE);
         lblSiradakiSiparis.setFont(new Font("Segoe UI", Font.BOLD, 14));
 
-        ustPanel.add(lblBekkleyenSayi, BorderLayout.WEST);
+        ustPanel.add(lblBekleyenSayi, BorderLayout.WEST);
         ustPanel.add(lblSiradakiSiparis, BorderLayout.EAST);
         add(ustPanel, BorderLayout.NORTH);
 
         //2. ORTA TABLOLAR (Sol: Bekleyen Kuyruk, Sağ: Kargodakiler)
         JPanel ortaPanel = new JPanel(new GridLayout(1,2,14,0));
-        ortPanel.setOpaque(false);
+        ortaPanel.setOpaque(false);
         ortaPanel.setBorder(new EmptyBorder(10,15,10,15));
 
         String[] kuyrukSutunlar = {"Sipariş No", "Müşteri", "İçerik", "Tutar", "Durum"};
@@ -51,12 +51,12 @@ public class KargoPaneli extends JFrame {
         JScrollPane scrollKuyruk = new JScrollPane(tblKuyruk);
         scrollKuyruk.setBorder(BorderFactory.createTitledBorder("1.Bekleyen Sipariş Kuyruğu (FIFO)"));
 
-        String[] kargoSutunlar = {"Sipariş No","Müşteri","Tutar," "Durum"};
+        String[] kargoSutunlar = {"Sipariş No","Müşteri","Tutar","Durum"};
         kargoTabloModeli = new DefaultTableModel(kargoSutunlar, 0);
         tblKargo = new JTable(kargoTabloModeli);
         tblKargo.setRowHeight(26);
         JScrollPane scrollKargo = new JScrollPane(tblKargo);
-        scrollKargo.setBorder(BorderFactory.createTitleBorder("2. Sevkiyat & Teslimat Durumu"));
+        scrollKargo.setBorder(BorderFactory.createTitledBorder("2. Sevkiyat & Teslimat Durumu"));
 
         ortaPanel.add(scrollKuyruk);
         ortaPanel.add(scrollKargo);
@@ -68,13 +68,13 @@ public class KargoPaneli extends JFrame {
 
         JButton btnKargola = new JButton("Sıradaki Siparişi Kargola (Dequeue)");
         btnKargola.setBackground(new Color(22,163,74));
-        btnKargola.setForeground(Color.WHİTE);
+        btnKargola.setForeground(Color.WHITE);
         btnKargola.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnKargola.setFocusPainted(false);
 
         JButton btnTeslimEdildi = new JButton("Seçili Siparişi 'Teslim Edildi' Yap");
-        btnTeslimEdildi.setBackground(new Color(37,99,235));,
-        btnTeslimEdildi.setForeground(Color.WHİTE);
+        btnTeslimEdildi.setBackground(new Color(37,99,235));
+        btnTeslimEdildi.setForeground(Color.WHITE);
         btnTeslimEdildi.setFont(new Font("Segoe UI", Font.BOLD,13));
         btnTeslimEdildi.setFocusPainted(false);
 
@@ -88,7 +88,7 @@ public class KargoPaneli extends JFrame {
             if (kargolanan != null) {
                 JOptionPane.showMessageDialog(this,
                     "#" + kargolanan.siparisNo + " nolu sipariş (" + kargolanan.musteriAdSoyad + ") kargoya verildi!");
-                tablolarGuncelle();
+                tablolariGuncelle();
             } else {
                 JOptionPane.showMessageDialog(this,"Kuyrukta bekleyen sipariş bulunmuyor!", "Bilgi", JOptionPane.WARNING_MESSAGE);
             }
@@ -96,32 +96,33 @@ public class KargoPaneli extends JFrame {
       
         btnTeslimEdildi.addActionListener(e -> {
             int seciliSatir = tblKargo.getSelectedRow();
-            if (seciliSatir == -1){
-                JOptioPane.showMessageDialog(this, "Lütfen sağ tablodan 'Kargoda' olan bir sipariş seçin!");
+            if (seciliSatir == -1) {
+                JOptionPane.showMessageDialog(this, "Lütfen sağ tablodan 'Kargoda' olan bir sipariş seçin!");
                 return;
             }
             int siparisNo = (int) kargoTabloModeli.getValueAt(seciliSatir, 0);
-            if (siparisKuyrugu.btnTeslimEdildiYap(siparisNo)){
+            if (siparisKuyrugu.teslimEdildiYap(siparisNo)) {
                 tablolariGuncelle();
             } else {
                 JOptionPane.showMessageDialog(this, "Bu siparis zaten teslim edilmiş.");
             }
             tablolariGuncelle();
+        });
 
             
 
             
-        })
+        }
         public void tablolariGuncelle(){
             lblBekleyenSayi.setText("Bekleyen Sipariş: " + siparisKuyrugu.size());
             Siparis siradaki = siparisKuyrugu.peek();
             if (siradaki != null) {
-                lblSiradakiSiparis.setText("Sıradaki ilk sipariş (Peek): #" + siradaki.siparisNo + " - " + siradaki.musteriAdSoyad + "(" + String.format("%.2f TL", siradaki.toplamTutar) + ")");
-
-            } else {
                 lblSiradakiSiparis.setText("Sıradaki ilk sipariş (Peek): #" + siradaki.siparisNo + " - " + siradaki.musteriAdSoyad + " (" + String.format("%.2f TL", siradaki.toplamTutar) + ")");
+            } else {
+                lblSiradakiSiparis.setText("Sıradaki ilk sipariş (Peek): Bekleyen sipariş yok");
             }
-            kuyrukSutunlar.setRowCount(0);
+
+            kuyrukTabloModeli.setRowCount(0);
             for (Siparis s : siparisKuyrugu.bekleyenSiparisleriGetir()) {
                 kuyrukTabloModeli.addRow(new Object[]{
                     s.siparisNo, s.musteriAdSoyad, s.urunOzeti, String.format("%.2f TL", s.toplamTutar), s.durum
@@ -139,4 +140,3 @@ public class KargoPaneli extends JFrame {
     
 
     }
-}

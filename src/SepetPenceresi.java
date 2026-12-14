@@ -117,8 +117,13 @@ public class SepetPenceresi extends JFrame {
                 sepet.stoklariDus();
 
                 // 4. KUYRUGA EKLENİR VE MESAJ GOSTERİLİR
+
                 Siparis yeniSiparis = new Siparis(musteri.ad + " " + musteri.soyad, İslemYigini.size() + " adet ürün ", toplamTutar);
                 siparisKuyrugu.enqueue(yeniSiparis);
+
+                
+
+
                 JOptionPane.showMessageDialog(null, "Sipariş onaylandı! \n Kalan Bakiye: " + String.format("%.2f", musteri.bakiye) + "TL");
 
                 // EN SON SEPET TEMİZLEME

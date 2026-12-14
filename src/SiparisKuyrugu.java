@@ -30,7 +30,7 @@ public class SiparisKuyrugu {
     //Kuyruggun sonuna onaylanan siparişi ekler
     public void enqueue(Siparis s) {
         Dugum yeniDugum = new Dugum(s);
-        if (isEmpty) {
+        if (isEmpty()) {
             front=yeniDugum;
             rear=yeniDugum;
 
@@ -42,7 +42,7 @@ public class SiparisKuyrugu {
     }
 
     // Sıradaki ilk siparişi kuyruktan çıkaırr ve "Kargoda" yapar
-    public siparis dequeue() {
+    public Siparis dequeue() {
         if (isEmpty()) {
             return null;
         }
