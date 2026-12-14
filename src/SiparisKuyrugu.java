@@ -1,20 +1,22 @@
+import java.util.ArrayList;
+import java.util.List;
 public class SiparisKuyrugu {
 
-    private class Node {
-        String siparisOzeti;
-        double toplamTutar;
-        Node next;
+    private class Dugum {
+        Siparis siparis;
+        Dugum next;
 
-        public Node(String siparisOzeti, double toplamTutar) {
-            this.siparisOzeti = siparisOzeti;
-            this.toplamTutar = toplamTutar;
-            this.next = null;
+        public Dugum(Siparis siparis) {
+            this.siparis=siparis;
+            this.next=null;
         }
     }
 
-    private Node front; //kuyruk başı
-    private Node rear;  // kuyruk sonu
+    private Dugum front; // Kuyruğun başı
+    private Dugum rear; // Kuyruğun sonu
     private int size;
+
+    private List<Siparis> kargodakiSiparisler = new ArrayList<>();
 
     public SiparisKuyrugu() {
         this.front = null;
@@ -23,68 +25,79 @@ public class SiparisKuyrugu {
     }
 
     public boolean isEmpty() {
-        return front == null;
-
+        return front==null;
     }
+    //Kuyruggun sonuna onaylanan siparişi ekler
+    public void enqueue(Siparis s) {
+        Dugum yeniDugum = new Dugum(s);
+        if (isEmpty) {
+            front=yeniDugum;
+            rear=yeniDugum;
 
-    public void enqueue(String siparisOzeti, double toplamTutar) {
-        Node yeniNode = new Node(siparisOzeti, toplamTutar);
-        if (isEmpty()) {
-
-            front = yeniNode;
-            rear = yeniNode;
         } else {
-
-            rear.next = yeniNode;
-            rear = yeniNode;
+            rear.next=yeniDugum;
+            rear=yeniDugum;
         }
         size++;
     }
 
-    public String dequeue() {
-
+    // Sıradaki ilk siparişi kuyruktan çıkaırr ve "Kargoda" yapar
+    public siparis dequeue() {
         if (isEmpty()) {
-            return "Bekleyen sipariş yok.";
-
+            return null;
         }
-
-        String islenen = front.siparisOzeti + " (" + String.format("%.2f", front.toplamTutar) + "TL";
+        Siparis cikarilan = front.siparis;
         front = front.next;
         if (front == null) {
             rear = null;
-
         }
         size--;
-        return islenen;
+
+        cikarilan.durum = "Kargoda";
+        kargodakiSiparisler.add(cikarilan);
+        return cikarilan;
     }
 
-
-    // KUYRUKTA BEKLEYEN TUM SIPARISLERI LİSTELE
-
-    public String kuyruguListele() {
+    //Sıradaki ilk siparişi çıkarmadan gösterir
+    public Siparis peek() {
         if (isEmpty()) {
-            return "Kuyrukta bekleyen sipariş bulunmuyor.";
+            return null;
         }
-        StringBuilder sb = new StringBuilder();
-        Node gecici = front;
-        int sira = 1;
-        while (gecici != null) {
-            sb.append(sira).append(".Sipariş  :")
-                    .append(gecici.siparisOzeti)
-                    .append(" - Tutar :").append(String.format("%.2f", gecici.toplamTutar)).append("TL\n");
-            gecici = gecici.next;
-            sira++;
+        return front.siparis;
+    }
 
-        }
-        return sb.toString();
-
+    public Siparis front() {
+        return peek();
     }
 
     public int size() {
         return size;
+    }
 
+    public List<Siparis> bekleyenSiparisleriGetir() {
+        List<Siparis> liste = new ArrayList<> ();
+        Dugum gecici = front;
+        while (gecici != null) {
+            liste.add(gecici.siparis);
+            gecici= gecici.next;
+        }
+        return liste;
+    }
+    public List<Siparis> kargodakiSiparisleriGetir() {
+        return kargodakiSiparisler;
+    }
+    public boolean teslimEdildiYap(int siparisNo) {
+        for (Siparis s: kargodakiSiparisler) {
+            if (s.siparisNo == siparisNo && s.durum.equals("Kargoda")) {
+                s.durum = "Teslim Edildi";
+                return true;
+            }
+        }
+        return false;
     }
 }
+    
+
 
 
 
