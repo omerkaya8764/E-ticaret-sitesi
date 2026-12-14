@@ -222,10 +222,13 @@ public class MagazaEkrani extends JFrame {
             sp.setVisible(true);
         });
 
-        btnSiparisler.addActionListener(e ->
-                JOptionPane.showMessageDialog(this, siparisKuyrugu.kuyruguListele(), "Onaylanan Sipariş Kuyruğu (Queue)", JOptionPane.INFORMATION_MESSAGE)
-        );
+        btnSiparisler.addActionListener(e -> {
+            KargoPaneli kp = new KargoPaneli(siparisKuyrugu);
+            kp.tablolariGuncelle();
+            kp.setVisible(true);
+        });
     }
+
 
     private void vitriniDoldur(String kategoriFiltre, String aramaMetni) {
         kartPanel.removeAll();
