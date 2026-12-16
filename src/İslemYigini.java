@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+import java.util.List;
 
 
 
@@ -68,6 +70,16 @@ public class İslemYigini {
 	public int size() {
 		return size;
 	}
-	
+
+	public List<String> yiginOzetiGetir() {
+		List<String> liste = new ArrayList<>();
+		Node gecici = top;
+		while (gecici != null) {
+			liste.add(gecici.data.getAd() + " (" + String.format("%.0f TL", gecici.data.getFiyat()) + ")");
+			gecici = gecici.next;
+		}
+		return liste;
+	}
+
 
 }

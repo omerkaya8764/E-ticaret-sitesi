@@ -16,6 +16,7 @@ public class MagazaEkrani extends JFrame {
     Musteri aktifMusteri;
     JPanel kartPanel;
     JLabel lblBakiye, lblSepetSayi, lblDurum;
+    private final YapiDurumPaneli yapiDurumPaneli = new YapiDurumPaneli();
 
 
     public MagazaEkrani(Musteri musteri) {
@@ -125,6 +126,8 @@ public class MagazaEkrani extends JFrame {
         sagBar.add(btnGeriAl);
         sagBar.add(btnSepet);
         sagBar.add(lblSepetSayi);
+        JButton btnAgacGor = ModernTema.vurguButonu("Ağacı Gör");
+        sagBar.add(btnAgacGor);
 
         navbar.add(lblLogo, BorderLayout.WEST);
         navbar.add(aramaPanel, BorderLayout.CENTER);
@@ -166,11 +169,16 @@ public class MagazaEkrani extends JFrame {
         JPanel altBar = new JPanel(new BorderLayout());
         altBar.setBackground(new Color(15, 23, 42));
         altBar.setBorder(new EmptyBorder(8, 20, 8, 20));
-        lblDurum = new JLabel("[BST] " + agac.dugumSayisi() + " ürün ağaçta sıralı  •  [Stack] Hazır  •  [Queue] Bekleyen sipariş: 0");
+        lblDurum = new JLabel("[BST] " + agac.dugumSayisi() + " ürün  •  [Stack] Hazır  •  [Queue] Bekleyen sipariş: 0");
         lblDurum.setForeground(new Color(148, 163, 184));
         lblDurum.setFont(new Font("Consolas", Font.PLAIN, 12));
         altBar.add(lblDurum, BorderLayout.WEST);
-        add(altBar, BorderLayout.SOUTH);
+
+        yapiDurumPaneli.setPreferredSize(new Dimension(0, 150));
+        JPanel altKapsayici = new JPanel(new BorderLayout());
+        altKapsayici.add(yapiDurumPaneli, BorderLayout.CENTER);
+        altKapsayici.add(altBar, BorderLayout.SOUTH);
+        add(altKapsayici, BorderLayout.SOUTH);
 
         // BUTON OLAYLARI
         btnAra.addActionListener(e -> {
@@ -223,6 +231,11 @@ public class MagazaEkrani extends JFrame {
         });
 
         btnSiparisler.addActionListener(e -> new KargoPaneli(siparisKuyrugu).setVisible(true));
+        btnAgacGor.addActionListener(e -> {
+            AgacGorsellestirmePenceresi.AgacDugumAdaptor kokAdaptoru = adaptoreCevir(agac.kok);
+            new AgacGorsellestirmePenceresi(this, kokAdaptoru).setVisible(true);
+        });
+
     }
 
     private void vitriniDoldur(String kategoriFiltre, String aramaMetni) {
@@ -305,7 +318,10 @@ public class MagazaEkrani extends JFrame {
         lblBakiye.setText("Bakiye: " + String.format("%.2f TL", aktifMusteri.bakiye));
         lblSepetSayi.setText(String.valueOf(islemGecmisi.size()));
         lblDurum.setText("[BST] " + agac.dugumSayisi() + " ürün  •  [Stack] Sepetteki ürün: " + islemGecmisi.size() + "  •  [Queue] Bekleyen sipariş: " + siparisKuyrugu.size());
+        yapiDurumPaneli.yenile(siparisKuyrugu.kuyrukOzetiGetir(), islemGecmisi.yiginOzetiGetir());
+        // --- YENİ GELEN BİTİŞ ---
     }
+
 
     private JButton stilButon(String metin, Color renk) {
         JButton btn = new JButton(metin);
@@ -316,7 +332,18 @@ public class MagazaEkrani extends JFrame {
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return btn;
     }
-
-
+private AgacGorsellestirmePenceresi.AgacDugumAdaptor adaptoreCevir(UrunAgaci.Dugum dugum) {
+    if (dugum == null) return null;
+    AgacGorsellestirmePenceresi.AgacDugumAdaptor kopya =
+            new AgacGorsellestirmePenceresi.AgacDugumAdaptor(
+                    dugum.urun.getAd(), dugum.urun.getFiyat(), dugum.urun.stok);
+    kopya.sol = adaptoreCevir(dugum.sol);
+    kopya.sag = adaptoreCevir(dugum.sag);
+    return kopya;
+}
+// --- YENİ GELEN BİTİŞ ---
 
 }
+
+
+

@@ -95,6 +95,17 @@ public class SiparisKuyrugu {
         }
         return false;
     }
+    public List<String> kuyrukOzetiGetir() {
+        List<String> liste = new ArrayList<>();
+        Dugum gecici = front;
+        while (gecici != null) {
+            liste.add("#" + gecici.siparis.siparisNo + " - " + gecici.siparis.musteriAdSoyad
+                    + " (" + String.format("%.0f TL", gecici.siparis.toplamTutar) + ")");
+            gecici = gecici.next;
+        }
+        return liste;
+    }
+
 }
     
 

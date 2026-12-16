@@ -6,7 +6,7 @@ import java.awt.event.ActionListener;
 
 public class SepetPenceresi extends JFrame {
 
-    private İslemYigini İslemYigini;// yazdığım Custom Stack sınıfı
+    private İslemYigini islemGecmisi;// yazdığım Custom Stack sınıfı
     private UrunLinkedList sepet;
     private SiparisKuyrugu siparisKuyrugu;
     private Musteri musteri;
@@ -18,7 +18,7 @@ public class SepetPenceresi extends JFrame {
 
     public SepetPenceresi(UrunLinkedList sepet, İslemYigini islemGecmisi, SiparisKuyrugu siparisKuyrugu, Musteri musteri) {
         this.sepet = sepet;
-        this.İslemYigini = islemGecmisi;
+        this.islemGecmisi = islemGecmisi;
         this.siparisKuyrugu = siparisKuyrugu;
         this.musteri = musteri;
 
@@ -63,9 +63,9 @@ public class SepetPenceresi extends JFrame {
         btnGeriAl.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                if (!İslemYigini.isEmpty()) {
+                if (!islemGecmisi.isEmpty()) {
                     // Yığından çıkar (Custom Stack pop metodu)
-                    Urun cikarilanUrun = İslemYigini.pop();
+                    Urun cikarilanUrun = islemGecmisi.pop();
                     sepet.urunSil(cikarilanUrun.id);
 
                     //Tablodan son satırı sil
@@ -85,7 +85,7 @@ public class SepetPenceresi extends JFrame {
         btnSepetiBosalt.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                İslemYigini.clear();
+                islemGecmisi.clear();
                 sepet.temizle();
                 tabloModeli.setRowCount(0);
                 toplamTutar = 0.0;
@@ -99,7 +99,7 @@ public class SepetPenceresi extends JFrame {
         btnSiparisiOnayla.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                if (İslemYigini.isEmpty()) {
+                if (islemGecmisi.isEmpty()) {
                     JOptionPane.showMessageDialog(null, "Sepet boşken sipariş onaylanamaz!", "Hata", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
@@ -118,8 +118,13 @@ public class SepetPenceresi extends JFrame {
 
                 // 4. KUYRUGA EKLENİR VE MESAJ GOSTERİLİR
 
-                Siparis yeniSiparis = new Siparis(musteri.ad + " " + musteri.soyad, İslemYigini.size() + " adet ürün ", toplamTutar);
+                Siparis yeniSiparis = new Siparis(musteri.ad + " " + musteri.soyad, islemGecmisi.size() + " adet ürün ", toplamTutar);
                 siparisKuyrugu.enqueue(yeniSiparis);
+                for (Window w : Window.getWindows()) {
+                    if (w instanceof KargoPaneli kp) {
+                        kp.tablolariGuncelle();
+                    }
+                }
 
                 
 
@@ -127,7 +132,7 @@ public class SepetPenceresi extends JFrame {
                 JOptionPane.showMessageDialog(null, "Sipariş onaylandı! \n Kalan Bakiye: " + String.format("%.2f", musteri.bakiye) + "TL");
 
                 // EN SON SEPET TEMİZLEME
-                İslemYigini.clear();
+                islemGecmisi.clear();
                 sepet.temizle();
                 tabloModeli.setRowCount(0);
                 toplamTutar = 0.0;
