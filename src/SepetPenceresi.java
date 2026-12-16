@@ -1,4 +1,4 @@
-import javax.swing.*;
+ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -117,7 +117,12 @@ public class SepetPenceresi extends JFrame {
                 sepet.stoklariDus();
 
                 // 4. KUYRUGA EKLENİR VE MESAJ GOSTERİLİR
-                siparisKuyrugu.enqueue(new Siparis(musteri.ad + " " + musteri.soyad, "Müşteri Sepeti (" + İslemYigini.size() + " ürün)", toplamTutar));
+
+                Siparis yeniSiparis = new Siparis(musteri.ad + " " + musteri.soyad, İslemYigini.size() + " adet ürün ", toplamTutar);
+                siparisKuyrugu.enqueue(yeniSiparis);
+
+                
+
 
                 JOptionPane.showMessageDialog(null, "Sipariş onaylandı! \n Kalan Bakiye: " + String.format("%.2f", musteri.bakiye) + "TL");
 

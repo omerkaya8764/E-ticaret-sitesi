@@ -222,13 +222,8 @@ public class MagazaEkrani extends JFrame {
             sp.setVisible(true);
         });
 
-        btnSiparisler.addActionListener(e -> {
-            KargoPaneli kp = new KargoPaneli(siparisKuyrugu);
-            kp.tablolariGuncelle();
-            kp.setVisible(true);
-        });
+        btnSiparisler.addActionListener(e -> new KargoPaneli(siparisKuyrugu).setVisible(true));
     }
-
 
     private void vitriniDoldur(String kategoriFiltre, String aramaMetni) {
         kartPanel.removeAll();
