@@ -1,5 +1,10 @@
 import javax.swing.*;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 import java.awt.*;
+
 
 
 
@@ -20,11 +25,23 @@ public class GirisEkrani extends JFrame {
 
         JTextField txtMail = new JTextField("quasar@inonu.edu.tr");
         JPasswordField txtSifre = new JPasswordField("123456789");
+        ((AbstractDocument) txtSifre.getDocument()).setDocumentFilter(new DocumentFilter(){
+    @Override
+            public void replace(FilterBypass fb, int offset, int length, String text , AttributeSet attrs) throws
+            BadLocationException{
+        if(fb.getDocument().getLength()-length + (text !=null ? text.length() : 0)<=9){
+            super.replace(fb, offset, length, text, attrs);
+
+
+                }
+            }
+
+        });
         JButton btnGiris = new JButton("Giriş Yap");
 
         add(new JLabel("E-Posta"));
         add(txtMail);
-        add(new JLabel("Şifre"));
+        add(new JLabel("Şifre (Maks. 9 karakter)"));
         add(txtSifre);
         add(btnGiris);
 

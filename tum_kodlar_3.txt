@@ -61,7 +61,7 @@ public class GirisEkrani extends JFrame {
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.DefaultTableModel;
-import java.art.*;
+import java.awt.*;
 
 public class KargoPaneli extends JFrame {
 
@@ -83,7 +83,7 @@ public class KargoPaneli extends JFrame {
         getContentPane().setBackground(new Color(241,245,249));
 
         //1. ÃœST BÄ°LGÄ° Ã‡UBUÄžU
-        JPanel ustpanel = new JPanel(new BorderLayout(15,5));
+        JPanel ustPanel = new JPanel(new BorderLayout(15,5));
         ustPanel.setBackground(new Color(15,23,42));
         ustPanel.setBorder(new EmptyBorder(14,20,14,20));
 
@@ -92,16 +92,16 @@ public class KargoPaneli extends JFrame {
         lblBekleyenSayi.setFont(new Font("Segoe UI", Font.BOLD,16));
 
         lblSiradakiSiparis = new JLabel("SÄ±radaki Ä°lk sipariÅŸ (Peek): Kuyruk BoÅŸ");
-        lblSiradakiSiparis.setForeground(Color.WHÄ°TE);
+        lblSiradakiSiparis.setForeground(Color.WHITE);
         lblSiradakiSiparis.setFont(new Font("Segoe UI", Font.BOLD, 14));
 
-        ustPanel.add(lblBekkleyenSayi, BorderLayout.WEST);
+        ustPanel.add(lblBekleyenSayi, BorderLayout.WEST);
         ustPanel.add(lblSiradakiSiparis, BorderLayout.EAST);
         add(ustPanel, BorderLayout.NORTH);
 
         //2. ORTA TABLOLAR (Sol: Bekleyen Kuyruk, SaÄŸ: Kargodakiler)
         JPanel ortaPanel = new JPanel(new GridLayout(1,2,14,0));
-        ortPanel.setOpaque(false);
+        ortaPanel.setOpaque(false);
         ortaPanel.setBorder(new EmptyBorder(10,15,10,15));
 
         String[] kuyrukSutunlar = {"SipariÅŸ No", "MÃ¼ÅŸteri", "Ä°Ã§erik", "Tutar", "Durum"};
@@ -111,12 +111,12 @@ public class KargoPaneli extends JFrame {
         JScrollPane scrollKuyruk = new JScrollPane(tblKuyruk);
         scrollKuyruk.setBorder(BorderFactory.createTitledBorder("1.Bekleyen SipariÅŸ KuyruÄŸu (FIFO)"));
 
-        String[] kargoSutunlar = {"SipariÅŸ No","MÃ¼ÅŸteri","Tutar,","Durum"};
+        String[] kargoSutunlar = {"SipariÅŸ No","MÃ¼ÅŸteri","Tutar","Durum"};
         kargoTabloModeli = new DefaultTableModel(kargoSutunlar, 0);
         tblKargo = new JTable(kargoTabloModeli);
         tblKargo.setRowHeight(26);
         JScrollPane scrollKargo = new JScrollPane(tblKargo);
-        scrollKargo.setBorder(BorderFactory.createTitleBorder("2. Sevkiyat & Teslimat Durumu"));
+        scrollKargo.setBorder(BorderFactory.createTitledBorder("2. Sevkiyat & Teslimat Durumu"));
 
         ortaPanel.add(scrollKuyruk);
         ortaPanel.add(scrollKargo);
@@ -148,7 +148,7 @@ public class KargoPaneli extends JFrame {
             if (kargolanan != null) {
                 JOptionPane.showMessageDialog(this,
                     "#" + kargolanan.siparisNo + " nolu sipariÅŸ (" + kargolanan.musteriAdSoyad + ") kargoya verildi!");
-                tablolarGuncelle();
+                tablolariGuncelle();
             } else {
                 JOptionPane.showMessageDialog(this,"Kuyrukta bekleyen sipariÅŸ bulunmuyor!", "Bilgi", JOptionPane.WARNING_MESSAGE);
             }
@@ -157,11 +157,11 @@ public class KargoPaneli extends JFrame {
         btnTeslimEdildi.addActionListener(e -> {
             int seciliSatir = tblKargo.getSelectedRow();
             if (seciliSatir == -1) {
-                JOptioPane.showMessageDialog(this, "LÃ¼tfen saÄŸ tablodan 'Kargoda' olan bir sipariÅŸ seÃ§in!");
+                JOptionPane.showMessageDialog(this, "LÃ¼tfen saÄŸ tablodan 'Kargoda' olan bir sipariÅŸ seÃ§in!");
                 return;
             }
             int siparisNo = (int) kargoTabloModeli.getValueAt(seciliSatir, 0);
-            if (siparisKuyrugu.btnTeslimEdildiYap(siparisNo)) {
+            if (siparisKuyrugu.teslimEdildiYap(siparisNo)) {
                 tablolariGuncelle();
             } else {
                 JOptionPane.showMessageDialog(this, "Bu siparis zaten teslim edilmiÅŸ.");
@@ -425,10 +425,13 @@ public class MagazaEkrani extends JFrame {
             sp.setVisible(true);
         });
 
-        btnSiparisler.addActionListener(e ->
-                JOptionPane.showMessageDialog(this, siparisKuyrugu.kuyruguListele(), "Onaylanan SipariÅŸ KuyruÄŸu (Queue)", JOptionPane.INFORMATION_MESSAGE)
-        );
+        btnSiparisler.addActionListener(e -> {
+            KargoPaneli kp = new KargoPaneli(siparisKuyrugu);
+            kp.tablolariGuncelle();
+            kp.setVisible(true);
+        });
     }
+
 
     private void vitriniDoldur(String kategoriFiltre, String aramaMetni) {
         kartPanel.removeAll();
@@ -691,7 +694,8 @@ public class SepetPenceresi extends JFrame {
                 sepet.stoklariDus();
 
                 // 4. KUYRUGA EKLENÄ°R VE MESAJ GOSTERÄ°LÄ°R
-                siparisKuyrugu.enqueue("MÃ¼ÅŸteri Sepeti (" + Ä°slemYigini.size() + "Ã¼rÃ¼n)", toplamTutar);
+                siparisKuyrugu.enqueue(new Siparis(musteri.ad + " " + musteri.soyad, "MÃ¼ÅŸteri Sepeti (" + Ä°slemYigini.size() + " Ã¼rÃ¼n)", toplamTutar));
+
                 JOptionPane.showMessageDialog(null, "SipariÅŸ onaylandÄ±! \n Kalan Bakiye: " + String.format("%.2f", musteri.bakiye) + "TL");
 
                 // EN SON SEPET TEMÄ°ZLEME
@@ -765,7 +769,7 @@ public class SiparisKuyrugu {
     //Kuyruggun sonuna onaylanan sipariÅŸi ekler
     public void enqueue(Siparis s) {
         Dugum yeniDugum = new Dugum(s);
-        if (isEmpty) {
+        if (isEmpty()) {
             front=yeniDugum;
             rear=yeniDugum;
 
@@ -777,7 +781,7 @@ public class SiparisKuyrugu {
     }
 
     // SÄ±radaki ilk sipariÅŸi kuyruktan Ã§Ä±kaÄ±rr ve "Kargoda" yapar
-    public siparis dequeue() {
+    public Siparis dequeue() {
         if (isEmpty()) {
             return null;
         }
